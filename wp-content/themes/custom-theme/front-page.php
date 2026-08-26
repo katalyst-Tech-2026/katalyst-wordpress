@@ -10,9 +10,9 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<article id="post-<?php the_ID(); ?>" <?php post_class( 'entry' ); ?>>
+	<article id="post-<?php the_ID(); ?>" <?php post_class( 'max-w-3xl' ); ?>>
 		<header class="entry-header">
-			<h1 class="entry-title"><?php the_title(); ?></h1>
+			<h1 class="text-4xl font-bold tracking-tight sm:text-6xl"><?php the_title(); ?></h1>
 		</header>
 		<div class="entry-content">
 			<?php the_content(); ?>

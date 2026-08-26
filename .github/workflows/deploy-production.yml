@@ -1,0 +1,158 @@
+name: Deploy production theme
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-theme
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://wp.katalyst.tech
+    env:
+      THEME_DIR: wp-content/themes/custom-theme
+      DEPLOY_ROOT: /var/www/wp.katalyst.tech-deploy
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wp-content/themes/custom-theme/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: ${{ env.THEME_DIR }}
+        run: npm ci
+
+      - name: Build production assets
+        working-directory: ${{ env.THEME_DIR }}
+        run: npm run build
+
+      - name: Prepare runtime theme
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/custom-theme"
+          mkdir -p "$artifact"
+          rsync -a --delete \
+            --exclude='.nvmrc' \
+            --exclude='node_modules/' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='src/' \
+            --exclude='vite.config.js' \
+            "$THEME_DIR/" "$artifact/"
+          test -f "$artifact/dist/.vite/manifest.json"
+
+      - name: Configure deployment SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PRODUCTION_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+          install -d -m 0700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/production_deploy"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 0600 "$HOME/.ssh/production_deploy"
+          chmod 0644 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy atomic release
+        id: deploy
+        env:
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$PRODUCTION_HOST"
+          test -n "$PRODUCTION_USER"
+
+          release="$GITHUB_SHA"
+          destination="$DEPLOY_ROOT/releases/$release"
+          remote="$PRODUCTION_USER@$PRODUCTION_HOST"
+          ssh_options=(
+            -i "$HOME/.ssh/production_deploy"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+          )
+
+          previous="$(
+            ssh "${ssh_options[@]}" "$remote" \
+              "readlink '$DEPLOY_ROOT/current' 2>/dev/null || true"
+          )"
+          printf 'previous=%s\n' "$previous" >> "$GITHUB_OUTPUT"
+
+          ssh "${ssh_options[@]}" "$remote" \
+            "set -eu; umask 022; mkdir -p '$destination'"
+          rsync -az --delete \
+            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            -e "ssh ${ssh_options[*]}" \
+            "$RUNNER_TEMP/custom-theme/" \
+            "$remote:$destination/"
+          ssh "${ssh_options[@]}" "$remote" \
+            "set -eu; test -f '$destination/dist/.vite/manifest.json'; \
+            ln -sfn 'releases/$release' '$DEPLOY_ROOT/current.next'; \
+            mv -Tf '$DEPLOY_ROOT/current.next' '$DEPLOY_ROOT/current'"
+
+      - name: Verify production release
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/custom-theme/dist/.vite/manifest.json"
+          asset="$(jq -r '."src/js/app.js".file' "$manifest")"
+          test -n "$asset"
+          test "$asset" != "null"
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
+            "https://wp.katalyst.tech/wp-content/themes/custom-theme/dist/$asset" \
+            --output /dev/null
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
+            https://wp.katalyst.tech/ \
+            --output /dev/null
+
+      - name: Roll back failed release
+        if: ${{ failure() && steps.deploy.outcome != 'skipped' }}
+        env:
+          PREVIOUS_RELEASE: ${{ steps.deploy.outputs.previous }}
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
+        run: |
+          set -euo pipefail
+          remote="$PRODUCTION_USER@$PRODUCTION_HOST"
+          ssh_options=(
+            -i "$HOME/.ssh/production_deploy"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+          )
+
+          if [[ "$PREVIOUS_RELEASE" =~ ^releases/[A-Za-z0-9._-]+$ ]]; then
+            ssh "${ssh_options[@]}" "$remote" \
+              "set -eu; ln -sfn '$PREVIOUS_RELEASE' '$DEPLOY_ROOT/current.rollback'; \
+              mv -Tf '$DEPLOY_ROOT/current.rollback' '$DEPLOY_ROOT/current'"
+          elif [[ -z "$PREVIOUS_RELEASE" ]]; then
+            ssh "${ssh_options[@]}" "$remote" \
+              "if test -L '$DEPLOY_ROOT/current'; then unlink '$DEPLOY_ROOT/current'; fi"
+          else
+            printf 'Refusing unsafe rollback target: %s\n' "$PREVIOUS_RELEASE" >&2
+            exit 1
+          fi
