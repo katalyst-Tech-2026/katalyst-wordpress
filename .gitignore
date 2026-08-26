@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.idea/
+.vscode/
+*.log
+
+wp-admin/
+wp-includes/
+wp-config.php
+wp-content/cache/
+wp-content/debug.log
+wp-content/upgrade/
+wp-content/uploads/
+
+node_modules/
+wp-content/themes/custom-theme/dist/
+wp-content/themes/custom-theme/node_modules/
