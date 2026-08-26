@@ -58,6 +58,17 @@ WordPress loads Tailwind CSS and JavaScript modules from
 <http://localhost:5173> in the local environment, with Vite hot module
 replacement enabled.
 
+Seed the local agency pages, homepage and primary navigation with:
+
+```bash
+docker compose --profile tools run --rm -T wpcli \
+  eval-file scripts/seed-local-content.php
+```
+
+The seed command intentionally refuses to run outside the local WordPress
+environment. It creates Home, Services, Work, About, Insights and Contact using
+the theme's reusable Gutenberg patterns.
+
 Create optimized, hashed production assets with:
 
 ```bash

@@ -16,6 +16,8 @@ function custom_theme_setup(): void {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'editor-styles' );
+	add_theme_support( 'align-wide' );
 
 	add_theme_support(
 		'html5',
@@ -37,6 +39,36 @@ function custom_theme_setup(): void {
 	);
 }
 add_action( 'after_setup_theme', 'custom_theme_setup' );
+
+/**
+ * Register the theme's Gutenberg pattern groups and block styles.
+ */
+function custom_theme_register_block_design_system(): void {
+	register_block_pattern_category(
+		'custom-theme-pages',
+		array(
+			'label'       => __( 'Katalyst pages', 'custom-theme' ),
+			'description' => __( 'Complete page layouts for Katalyst Technologies.', 'custom-theme' ),
+		)
+	);
+
+	register_block_pattern_category(
+		'custom-theme-sections',
+		array(
+			'label'       => __( 'Katalyst sections', 'custom-theme' ),
+			'description' => __( 'Reusable agency page sections.', 'custom-theme' ),
+		)
+	);
+
+	register_block_style(
+		'core/group',
+		array(
+			'name'  => 'katalyst-card',
+			'label' => __( 'Katalyst card', 'custom-theme' ),
+		)
+	);
+}
+add_action( 'init', 'custom_theme_register_block_design_system' );
 
 /**
  * Determine whether the local Vite development server should provide assets.
@@ -198,3 +230,57 @@ function custom_theme_enqueue_assets(): void {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'custom_theme_enqueue_assets' );
+
+/**
+ * Load the visual system inside the Gutenberg canvas.
+ */
+function custom_theme_enqueue_block_editor_styles(): void {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( ! is_admin() || ! $screen || ! $screen->is_block_editor() ) {
+		return;
+	}
+
+	if ( custom_theme_uses_vite_dev_server() ) {
+		wp_enqueue_style(
+			'custom-theme-editor',
+			custom_theme_vite_dev_server_url() . '/src/css/editor.css',
+			array(),
+			null
+		);
+
+		return;
+	}
+
+	$manifest = custom_theme_vite_manifest();
+
+	if ( is_wp_error( $manifest ) ) {
+		wp_trigger_error(
+			__FUNCTION__,
+			$manifest->get_error_message(),
+			E_USER_WARNING
+		);
+
+		return;
+	}
+
+	$entry = $manifest['src/css/editor.css'] ?? null;
+
+	if ( ! is_array( $entry ) || empty( $entry['file'] ) ) {
+		wp_trigger_error(
+			__FUNCTION__,
+			__( 'The Vite manifest does not contain the required editor stylesheet entry.', 'custom-theme' ),
+			E_USER_WARNING
+		);
+
+		return;
+	}
+
+	wp_enqueue_style(
+		'custom-theme-editor',
+		get_theme_file_uri( 'dist/' . ltrim( (string) $entry['file'], '/' ) ),
+		array(),
+		null
+	);
+}
+add_action( 'enqueue_block_assets', 'custom_theme_enqueue_block_editor_styles' );

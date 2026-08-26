@@ -17,7 +17,10 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
     manifest: true,
     rollupOptions: {
-      input: "src/js/app.js",
+      input: {
+        app: "src/js/app.js",
+        editor: "src/css/editor.css",
+      },
     },
   },
 }));

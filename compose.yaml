@@ -36,6 +36,7 @@ services:
       WORDPRESS_DB_USER: ${MYSQL_USER}
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
       WORDPRESS_DEBUG: "1"
+      WP_ENVIRONMENT_TYPE: local
       WORDPRESS_CONFIG_EXTRA: |
         define( 'WP_ENVIRONMENT_TYPE', 'local' );
         define( 'WP_DEBUG_LOG', true );
@@ -45,6 +46,7 @@ services:
       - wordpress_core:/var/www/html
       - ./wp-content/themes/custom-theme:/var/www/html/wp-content/themes/custom-theme
       - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./scripts:/var/www/html/scripts:ro
       - wordpress_uploads:/var/www/html/wp-content/uploads
 
   wpcli:
@@ -65,10 +67,12 @@ services:
       WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
       WORDPRESS_DB_USER: ${MYSQL_USER}
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WP_ENVIRONMENT_TYPE: local
     volumes:
       - wordpress_core:/var/www/html
       - ./wp-content/themes/custom-theme:/var/www/html/wp-content/themes/custom-theme
       - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./scripts:/var/www/html/scripts:ro
       - wordpress_uploads:/var/www/html/wp-content/uploads
 
 volumes:

@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../../*.php";
+@source "../../inc";
+@source "../../patterns";
 @source "../../template-parts";
 @source "../js";
 
@@ -9,9 +11,16 @@
     sans-serif;
   --color-brand-500: #2563eb;
   --color-brand-600: #1d4ed8;
+  --color-brand-700: #1d4ed8;
+  --color-electric: #06b6d4;
+  --color-ink: #171717;
 }
 
 @layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
   body {
     @apply m-0 bg-stone-50 font-sans text-neutral-900 antialiased;
   }
@@ -23,9 +32,25 @@
   img {
     @apply block h-auto max-w-full;
   }
+
+  ::selection {
+    @apply bg-brand-500 text-white;
+  }
 }
 
 @layer components {
+  .site-header {
+    @apply sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-xl;
+  }
+
+  .primary-navigation a {
+    @apply font-semibold text-neutral-700 no-underline transition-colors hover:text-brand-600;
+  }
+
+  .primary-navigation li:last-child a {
+    @apply inline-flex rounded-full bg-brand-500 px-5 py-2.5 text-white hover:bg-brand-600 hover:text-white;
+  }
+
   .entry-content {
     @apply mt-8 space-y-6 text-lg leading-8;
   }
@@ -73,5 +98,64 @@
 
   .post-navigation .nav-links {
     @apply flex justify-between gap-6;
+  }
+
+  .katalyst-eyebrow {
+    @apply text-sm font-bold uppercase tracking-[0.2em] text-brand-600;
+  }
+
+  .katalyst-hero-visual {
+    background:
+      radial-gradient(circle at 20% 15%, rgb(255 255 255 / 35%), transparent 28%),
+      radial-gradient(circle at 80% 80%, rgb(6 182 212 / 65%), transparent 35%),
+      linear-gradient(135deg, #2563eb 0%, #1d4ed8 58%, #172554 100%);
+    @apply relative isolate overflow-hidden rounded-[2rem] p-8 text-white shadow-2xl shadow-blue-950/20 sm:p-10;
+  }
+
+  .katalyst-hero-visual::after {
+    content: "";
+    background-image:
+      linear-gradient(rgb(255 255 255 / 9%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 9%) 1px, transparent 1px);
+    background-size: 32px 32px;
+    @apply pointer-events-none absolute inset-0 -z-10;
+  }
+
+  .katalyst-service-card,
+  .is-style-katalyst-card {
+    @apply h-full rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/5;
+  }
+
+  .katalyst-service-number {
+    @apply mb-10 inline-flex size-10 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-brand-600;
+  }
+
+  .katalyst-process-step {
+    @apply border-l-2 border-blue-200 pl-6;
+  }
+
+  .katalyst-cta {
+    background:
+      radial-gradient(circle at 80% 15%, rgb(6 182 212 / 35%), transparent 30%),
+      linear-gradient(135deg, #171717 0%, #172554 100%);
+    @apply overflow-hidden rounded-[2rem] text-white;
+  }
+
+  .katalyst-page-content > :first-child {
+    @apply mt-0;
+  }
+
+  .katalyst-page-content > :where(:not(.alignwide):not(.alignfull)) {
+    width: min(calc(100% - 2rem), 48rem);
+    @apply mx-auto;
+  }
+
+  .katalyst-page-content > .alignwide {
+    width: min(calc(100% - 2rem), 80rem);
+    @apply mx-auto;
+  }
+
+  .katalyst-page-content > .alignfull {
+    @apply w-full;
   }
 }

@@ -1,0 +1,9 @@
+@import "./app.css";
+
+.editor-styles-wrapper {
+  @apply bg-stone-50 font-sans text-neutral-900 antialiased;
+}
+
+.editor-styles-wrapper .katalyst-page-content {
+  @apply w-full;
+}
