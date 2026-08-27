@@ -4,6 +4,7 @@
 @source "../../patterns";
 @source "../../template-parts";
 @source "../js";
+@source "../../../../plugins/katalyst-enquiries";
 
 @theme {
   --font-sans:

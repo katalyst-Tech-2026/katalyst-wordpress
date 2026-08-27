@@ -97,8 +97,7 @@ $contact_content = implode(
 	array(
 		'<!-- wp:paragraph {"fontSize":"lead","textColor":"muted"} --><p class="has-muted-color has-text-color has-lead-font-size">Tell us what you are building, what is getting in the way and what a successful outcome would mean for your business.</p><!-- /wp:paragraph -->',
 		'<!-- wp:separator {"backgroundColor":"line","className":"is-style-wide"} --><hr class="wp-block-separator has-text-color has-line-color has-alpha-channel-opacity has-line-background-color has-background is-style-wide"/><!-- /wp:separator -->',
-		'<!-- wp:heading {"level":2} --><h2 class="wp-block-heading">Project enquiry form coming next</h2><!-- /wp:heading -->',
-		'<!-- wp:paragraph {"textColor":"muted"} --><p class="has-muted-color has-text-color">The enquiry workflow will be added after we confirm the fields, destination email and consent requirements.</p><!-- /wp:paragraph -->',
+		'<!-- wp:shortcode -->[katalyst_project_form]<!-- /wp:shortcode -->',
 	)
 );
 
