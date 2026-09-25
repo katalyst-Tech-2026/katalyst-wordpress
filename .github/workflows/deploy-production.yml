@@ -297,22 +297,26 @@ jobs:
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
             https://wp.katalyst.tech/contact/ \
-            | grep -q 'katalyst_enquiry_action'
+            --output "$RUNNER_TEMP/contact.html"
+          grep -q 'katalyst_enquiry_action' "$RUNNER_TEMP/contact.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
             https://wp.katalyst.tech/ \
-            | grep -q 'katalyst-reference-hero'
+            --output "$RUNNER_TEMP/home.html"
+          grep -q 'katalyst-reference-hero' "$RUNNER_TEMP/home.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
             https://wp.katalyst.tech/services/ \
-            | grep -q 'katalyst-service-row'
+            --output "$RUNNER_TEMP/services.html"
+          grep -q 'katalyst-service-row' "$RUNNER_TEMP/services.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
             https://wp.katalyst.tech/work/ \
-            | grep -q 'katalyst-project-card'
+            --output "$RUNNER_TEMP/work.html"
+          grep -q 'katalyst-project-card' "$RUNNER_TEMP/work.html"
 
       - name: Roll back failed release
         if: ${{ failure() && steps.deploy.outcome != 'skipped' }}
