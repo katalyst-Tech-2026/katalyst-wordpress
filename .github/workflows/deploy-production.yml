@@ -310,13 +310,13 @@ jobs:
             --max-time 30 \
             https://wp.katalyst.tech/services/ \
             --output "$RUNNER_TEMP/services.html"
-          grep -q 'katalyst-service-row' "$RUNNER_TEMP/services.html"
+          grep -q 'katalyst-service-directory' "$RUNNER_TEMP/services.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
             https://wp.katalyst.tech/work/ \
             --output "$RUNNER_TEMP/work.html"
-          grep -q 'katalyst-project-card' "$RUNNER_TEMP/work.html"
+          grep -q 'katalyst-work-archive' "$RUNNER_TEMP/work.html"
 
       - name: Roll back failed release
         if: ${{ failure() && steps.deploy.outcome != 'skipped' }}
