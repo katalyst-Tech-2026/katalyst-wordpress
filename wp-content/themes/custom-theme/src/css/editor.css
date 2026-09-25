@@ -1,9 +1,24 @@
 @import "./app.css";
 
 .editor-styles-wrapper {
-  @apply bg-stone-50 font-sans text-neutral-900 antialiased;
+  color: var(--k-muted);
+  background: var(--k-base);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-.editor-styles-wrapper .katalyst-page-content {
-  @apply w-full;
+.editor-styles-wrapper .wp-block {
+  max-width: 48rem;
+}
+
+.editor-styles-wrapper .wp-block[data-align="wide"] {
+  max-width: 80rem;
+}
+
+.editor-styles-wrapper .wp-block[data-align="full"] {
+  max-width: none;
+}
+
+.editor-styles-wrapper .katalyst-gravity-cta {
+  min-height: 48rem;
 }

@@ -1,0 +1,368 @@
+.katalyst-project-planner {
+	--planner-brand: #2563eb;
+	--planner-brand-dark: #1d4ed8;
+	--planner-border: #d4d4d4;
+	--planner-muted: #525252;
+	--planner-surface: #ffffff;
+	margin: 0 auto 6rem;
+	max-width: 80rem;
+}
+
+.katalyst-project-planner [hidden] {
+	display: none !important;
+}
+
+.katalyst-project-planner__intro {
+	margin: 0 auto 2rem;
+	max-width: 48rem;
+	text-align: center;
+}
+
+.katalyst-project-planner__intro h2,
+.katalyst-project-planner__result > div > h2 {
+	font-size: clamp(2rem, 5vw, 3.5rem);
+	letter-spacing: -0.04em;
+	line-height: 1.05;
+	margin: 0.75rem 0 1rem;
+}
+
+.katalyst-project-planner__intro > p:last-child,
+.katalyst-project-planner__enquiry-intro p {
+	color: var(--planner-muted);
+	font-size: 1.125rem;
+	line-height: 1.7;
+}
+
+.katalyst-project-planner__eyebrow {
+	color: var(--planner-brand);
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.16em;
+	margin: 0;
+	text-transform: uppercase;
+}
+
+.katalyst-project-planner__workspace {
+	background:
+		radial-gradient(circle at 100% 0%, rgb(37 99 235 / 8%), transparent 35%),
+		var(--planner-surface);
+	border: 1px solid var(--planner-border);
+	border-radius: 2rem;
+	box-shadow: 0 1.5rem 4rem rgb(23 23 23 / 8%);
+	overflow: hidden;
+	padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.katalyst-project-planner__questions {
+	margin: 0 auto;
+	max-width: 48rem;
+}
+
+.katalyst-project-planner__progress {
+	margin-bottom: 2rem;
+}
+
+.katalyst-project-planner__progress p {
+	color: var(--planner-muted);
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	margin: 0 0 0.75rem;
+	text-transform: uppercase;
+}
+
+.katalyst-project-planner__progress-track {
+	background: #e5e5e5;
+	border-radius: 999px;
+	height: 0.4rem;
+	overflow: hidden;
+}
+
+.katalyst-project-planner__progress-track span {
+	background: linear-gradient(90deg, var(--planner-brand), #06b6d4);
+	border-radius: inherit;
+	display: block;
+	height: 100%;
+	transition: width 200ms ease;
+}
+
+.katalyst-project-planner fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.katalyst-project-planner legend {
+	font-size: clamp(1.75rem, 4vw, 2.5rem);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+	line-height: 1.1;
+	margin: 0;
+	padding: 0;
+}
+
+.katalyst-project-planner__step-copy {
+	color: var(--planner-muted);
+	line-height: 1.65;
+	margin: 0.75rem 0 2rem;
+}
+
+.katalyst-project-planner__field {
+	margin-top: 1.5rem;
+}
+
+.katalyst-project-planner__field label {
+	display: block;
+	font-size: 0.9rem;
+	font-weight: 750;
+	margin-bottom: 0.5rem;
+}
+
+.katalyst-project-planner__field p {
+	color: var(--planner-muted);
+	font-size: 0.82rem;
+	line-height: 1.5;
+	margin: -0.2rem 0 0.6rem;
+}
+
+.katalyst-project-planner__field select,
+.katalyst-project-planner__field textarea {
+	background: #fff;
+	border: 1px solid var(--planner-border);
+	border-radius: 0.85rem;
+	box-sizing: border-box;
+	color: #171717;
+	font: inherit;
+	line-height: 1.5;
+	min-height: 3rem;
+	padding: 0.8rem 1rem;
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease;
+	width: 100%;
+}
+
+.katalyst-project-planner__field textarea {
+	resize: vertical;
+}
+
+.katalyst-project-planner__field select:focus,
+.katalyst-project-planner__field textarea:focus {
+	border-color: var(--planner-brand);
+	box-shadow: 0 0 0 4px rgb(37 99 235 / 14%);
+	outline: 0;
+}
+
+.katalyst-project-planner__columns {
+	display: grid;
+	gap: 1rem;
+}
+
+.katalyst-project-planner__navigation,
+.katalyst-project-planner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: space-between;
+	margin-top: 2rem;
+}
+
+.katalyst-project-planner__button {
+	align-items: center;
+	background: var(--planner-brand);
+	border: 0;
+	border-radius: 999px;
+	color: #fff;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-weight: 750;
+	justify-content: center;
+	min-height: 3rem;
+	padding: 0.75rem 1.4rem;
+}
+
+.katalyst-project-planner__button:hover {
+	background: var(--planner-brand-dark);
+}
+
+.katalyst-project-planner__button:focus-visible,
+.katalyst-project-planner__text-button:focus-visible {
+	outline: 3px solid rgb(37 99 235 / 35%);
+	outline-offset: 3px;
+}
+
+.katalyst-project-planner__button:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
+.katalyst-project-planner__button--secondary {
+	background: #f5f5f5;
+	color: #262626;
+}
+
+.katalyst-project-planner__button--secondary:hover {
+	background: #e5e5e5;
+}
+
+.katalyst-project-planner__error {
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: 0.85rem;
+	color: #991b1b;
+	font-weight: 650;
+	margin-bottom: 1.5rem;
+	padding: 1rem;
+}
+
+.katalyst-project-planner__review {
+	display: grid;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+}
+
+.katalyst-project-planner__review div {
+	border-bottom: 1px solid #e5e5e5;
+	padding: 0 0 0.75rem;
+}
+
+.katalyst-project-planner__review dt {
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.katalyst-project-planner__review dd {
+	color: var(--planner-muted);
+	line-height: 1.55;
+	margin: 0.25rem 0 0;
+	white-space: pre-wrap;
+}
+
+.katalyst-project-planner__privacy,
+.katalyst-project-planner__disclaimer,
+.katalyst-project-planner__noscript {
+	background: #eff6ff;
+	border-radius: 0.85rem;
+	color: #1e3a8a;
+	font-size: 0.85rem;
+	line-height: 1.6;
+	padding: 1rem;
+}
+
+.katalyst-project-planner__turnstile {
+	margin-top: 1.25rem;
+}
+
+.katalyst-project-planner__honeypot {
+	height: 1px;
+	left: -10000px;
+	overflow: hidden;
+	position: absolute;
+	top: auto;
+	width: 1px;
+}
+
+.katalyst-project-planner__result {
+	margin: 0 auto;
+	max-width: 68rem;
+}
+
+.katalyst-project-planner__summary {
+	color: #404040;
+	font-size: 1.15rem;
+	line-height: 1.7;
+	max-width: 48rem;
+}
+
+.katalyst-project-planner__plan-grid {
+	display: grid;
+	gap: 1rem;
+	margin: 2rem 0;
+}
+
+.katalyst-project-planner__plan-card {
+	background: #fafafa;
+	border: 1px solid #e5e5e5;
+	border-radius: 1rem;
+	padding: 1.25rem;
+}
+
+.katalyst-project-planner__plan-card h3 {
+	font-size: 1rem;
+	margin: 0 0 0.75rem;
+}
+
+.katalyst-project-planner__plan-card ul {
+	color: #404040;
+	line-height: 1.6;
+	margin: 0;
+	padding-left: 1.2rem;
+}
+
+.katalyst-project-planner__text-button {
+	background: transparent;
+	border: 0;
+	color: var(--planner-brand-dark);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 750;
+	margin: 1rem 0 2.5rem;
+	padding: 0;
+	text-decoration: underline;
+	text-underline-offset: 0.25rem;
+}
+
+.katalyst-project-planner__enquiry {
+	border-top: 1px solid #d4d4d4;
+	margin-top: 2.5rem;
+	padding-top: 2.5rem;
+}
+
+.katalyst-project-planner__enquiry-intro {
+	margin-bottom: 1.5rem;
+}
+
+.katalyst-project-planner__enquiry-intro h2 {
+	font-size: clamp(1.6rem, 4vw, 2.25rem);
+	margin: 0;
+}
+
+.katalyst-project-planner--unavailable {
+	background: #fff;
+	border: 1px solid #e5e5e5;
+	border-radius: 1.5rem;
+	padding: 2rem;
+}
+
+.katalyst-project-planner--unavailable h2 {
+	margin-top: 0;
+}
+
+.katalyst-project-planner--unavailable a {
+	color: var(--planner-brand);
+	font-weight: 750;
+}
+
+@media (min-width: 48rem) {
+	.katalyst-project-planner__columns,
+	.katalyst-project-planner__plan-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.katalyst-project-planner *,
+	.katalyst-project-planner *::before,
+	.katalyst-project-planner *::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+.primary-navigation li:last-child > a,
+.primary-navigation li:last-child > a:visited {
+	color: #fff;
+}

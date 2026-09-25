@@ -13,5 +13,10 @@ wp-content/upgrade/
 wp-content/uploads/
 
 node_modules/
+cloudflare/**/.dev.vars*
+cloudflare/**/.env*
+cloudflare/**/.wrangler/
+!cloudflare/**/.dev.vars.example
+!cloudflare/**/.env.example
 wp-content/themes/custom-theme/dist/
 wp-content/themes/custom-theme/node_modules/

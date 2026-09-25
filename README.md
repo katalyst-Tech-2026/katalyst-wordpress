@@ -18,7 +18,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Initialize WordPress and activate the custom theme:
+Initialize WordPress and activate the custom theme and site plugins:
 
 ```bash
 set -a
@@ -34,6 +34,8 @@ docker compose --profile tools run --rm wpcli core install \
   --skip-email
 
 docker compose --profile tools run --rm wpcli theme activate custom-theme
+docker compose --profile tools run --rm wpcli plugin activate \
+  katalyst-ai katalyst-enquiries katalyst-projects katalyst-services
 ```
 
 Open <http://localhost:8080>. Local-only administrator details are stored in
@@ -66,8 +68,184 @@ docker compose --profile tools run --rm -T wpcli \
 ```
 
 The seed command intentionally refuses to run outside the local WordPress
-environment. It creates Home, Services, Work, About, Insights and Contact using
-the theme's reusable Gutenberg patterns.
+environment. It creates Home, Services, Works, About, Insights and Contact,
+assigns the specialized public templates, and leaves their editor content empty
+for optional supplementary Gutenberg blocks.
+
+The **Services** administration menu manages individual service pages with the
+Gutenberg editor. The existing `/services/` page remains the overview, while
+published service details use `/services/service-name/`.
+
+Seed the seven initial services used by the dynamic Services overview with:
+
+```bash
+docker compose --profile tools run --rm -T wpcli \
+  eval-file scripts/seed-local-services.php
+```
+
+Seed the six initial portfolio projects and their filter categories with:
+
+```bash
+docker compose --profile tools run --rm -T wpcli \
+  eval-file scripts/seed-local-projects.php
+```
+
+The public theme translates the visual and interaction system from
+`katalyst.tech` into owned WordPress templates: a full-screen accessible menu,
+fully global light and dark themes, editorial homepage sections, dynamic
+services, filterable portfolio projects, insight cards, the secure enquiry flow,
+and the existing interactive project CTA. Katalyst-hosted reference imagery is
+bundled and optimized locally; the third-party template video used by the
+reference site is not copied or hotlinked.
+
+The public messaging is organized around a commercial strategy rather than a
+generic list of technical skills:
+
+- three outcome offers: launch, modernise, and automate/improve;
+- globally ready remote delivery positioning;
+- inspectable delivery commitments instead of invented client metrics;
+- a responsible-AI statement covering human accountability, data use, and
+  maintainability;
+- recurring Care, Growth, and Product Partner support paths;
+- enquiry and project-planner choices aligned to those outcomes.
+
+Portfolio entries are labelled as projects rather than automatically presented
+as case studies. Measurable client outcomes should be added only when Katalyst
+has evidence and permission to publish them.
+
+### Sync production content locally
+
+Refresh the local site with published public content from production:
+
+```bash
+scripts/sync-production-content.sh
+```
+
+The command exports production content over the existing SSH connection,
+validates the bundle against local WordPress, and asks before changing local
+data. It upserts published posts, pages, services, referenced media, public
+portfolio projects, referenced media, public taxonomy terms, navigation menus,
+and the homepage/posts-page assignments. Production URLs are replaced with the
+local URL.
+
+The sync is deliberately one-way and does not copy users, enquiries, secrets,
+drafts, private or password-protected content, arbitrary options, or arbitrary
+post metadata. Local-only content is retained. Matching local public content
+and synchronized menus can be updated, so run a validation-only pass first when
+needed:
+
+```bash
+scripts/sync-production-content.sh --dry-run
+```
+
+Use `--yes` for a non-interactive confirmed sync. The production URL, SSH
+target, SSH key path, and WordPress root can be overridden with the environment
+variables shown by `scripts/sync-production-content.sh --help`; the private key
+itself remains outside the repository.
+
+### Cloudflare AI writing assistant
+
+The `katalyst-ai` plugin adds a private **Katalyst AI** sidebar to the Gutenberg
+editor. An authorized editor can ask for an outline, a complete draft, or an
+improved version of the current draft. Generated content is previewed first and
+is never saved or published automatically.
+
+The WordPress plugin does not call a model directly. It sends authenticated
+server-to-server requests to `cloudflare/katalyst-ai-worker`, which uses a
+Workers AI binding. The shared token remains on the WordPress server and in a
+Cloudflare Worker secret; it is never sent to the browser.
+
+Deploy the Worker:
+
+```bash
+cd cloudflare/katalyst-ai-worker
+npm ci
+npx wrangler login
+npx wrangler secret put WORDPRESS_SHARED_SECRET
+npm run deploy
+```
+
+Use one random secret of at least 32 characters for both
+`WORDPRESS_SHARED_SECRET` and the WordPress configuration. Do not commit it.
+The default model is `@cf/meta/llama-3.3-70b-instruct-fp8-fast` and can be
+changed in `wrangler.jsonc`.
+
+For Docker, add the deployed Worker base URL and the same secret to the ignored
+`.env` file:
+
+```dotenv
+KATALYST_AI_WORKER_URL=https://katalyst-ai.kats-com-ng.workers.dev
+KATALYST_AI_WORKER_TOKEN=<same-random-secret>
+```
+
+Then recreate the WordPress container and activate the plugin:
+
+```bash
+docker compose up -d --force-recreate wordpress
+docker compose --profile tools run --rm wpcli plugin activate katalyst-ai
+```
+
+Production uses equivalent server-side constants in `wp-config.php`:
+
+```php
+define( 'KATALYST_AI_WORKER_URL', 'https://katalyst-ai.kats-com-ng.workers.dev' );
+define( 'KATALYST_AI_WORKER_TOKEN', '<same-random-secret>' );
+```
+
+Unpublished titles, instructions, and draft text are sent to Cloudflare when an
+editor explicitly generates a suggestion. WordPress applies a strict HTML
+allow-list before showing the response.
+
+#### Public project planner
+
+The same plugin provides `[katalyst_project_planner]` for a dedicated
+`/project-planner/` page. The local content seed creates that page and adds it
+to the primary navigation. Visitors move through five focused steps covering
+the project type, challenge, audience, desired outcomes, current setup,
+requirements, budget, timeline, and constraints.
+
+Generation follows a separate public security path:
+
+1. WordPress validates every answer and a single-use Turnstile token.
+2. A privacy-preserving connection limit allows three briefs per hour and
+   serializes concurrent requests.
+3. WordPress forwards labelled project data to the authenticated `/v1/plan`
+   Worker route; the Worker secret remains server-side.
+4. Workers AI returns a JSON-schema brief that WordPress validates again and
+   the browser renders only as text.
+5. The visitor reviews the result before the existing enquiry form is
+   pre-filled. Contact details are collected afterward and are not sent to the
+   model.
+
+Planning answers are not stored in WordPress unless the visitor explicitly
+submits the final enquiry. The resulting brief remains editable, and the
+existing enquiry consent, Turnstile, deduplication, private storage, export,
+and erasure behaviour is reused rather than duplicated.
+
+### Private client project pages
+
+The `katalyst-enquiries` plugin also provides a minimum client area without
+accounts. It creates a private **Clients** administration menu and a public
+`/client/` access page for project updates and PDF delivery.
+
+To prepare a client project page:
+
+1. Add a client in WordPress and enter the contact details.
+2. Upload one PDF, choose the project status and target date, write the current
+   update, and enter one milestone per line. Prefix completed milestones with
+   `[x]` and incomplete milestones with `[ ]`.
+3. Publish the client project so it is eligible for access.
+4. Generate an access code from the client details panel and copy it when
+   WordPress displays it.
+5. Send the client the `/client/` URL and code separately.
+
+Codes are random, revocable, rate-limited on the public form, and stored only as
+one-way fingerprints. A generated code is shown once; resetting it immediately
+invalidates the previous code. PDFs are validated, capped at 15 MB or the
+server's lower upload limit, stored in a private database table rather than the
+public Media Library, and served through short-lived signed preview and
+download links. The first version is deliberately read-only and does not
+include accounts, approvals, invoices, or messaging.
 
 Create optimized, hashed production assets with:
 
@@ -112,13 +290,26 @@ Pushes to `main` run `.github/workflows/deploy-production.yml`. The workflow:
 
 1. Installs locked frontend dependencies with `npm ci`.
 2. Builds optimized Vite and Tailwind assets.
-3. Creates a runtime-only theme artifact.
-4. Uploads it as an immutable release.
-5. Atomically points the production theme at that release.
-6. Checks the deployed asset and public site, restoring the previous release if
-   either check fails.
+3. Creates runtime-only theme, Katalyst AI, enquiries, projects, and services
+   plugin artifacts.
+4. Uploads them as immutable releases.
+5. Atomically points the production theme and plugins at those releases.
+6. Checks the deployed assets and public site, restoring the previous releases
+   if a check fails.
 
 The workflow connects as the restricted `wpdeploy` user. It can write only to
 `/var/www/wp.katalyst.tech-deploy`; it cannot use `sudo` or read
 `wp-config.php`. WordPress core, uploads, configuration, and database data are
 outside the deployment path.
+
+Each owned plugin needs a one-time server bootstrap that links its WordPress
+plugin directory to the corresponding
+`/var/www/wp.katalyst.tech-deploy/plugins/<plugin>/current` path and activates
+the plugin. After that bootstrap, the workflow updates and rolls back the
+services and projects plugins atomically with the existing AI and enquiries
+plugins. The Katalyst Admin MU plugin similarly needs its loader file and asset
+directory linked to
+`/var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin/current`; the
+workflow then deploys and rolls that release back atomically as well. Production
+verification fails if the Services or Projects REST route is unavailable, so an
+inactive or missing plugin cannot be hidden by theme fallback content.

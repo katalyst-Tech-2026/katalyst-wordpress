@@ -9,12 +9,12 @@
       "defaultPalette": false,
       "gradients": [
         {
-          "gradient": "linear-gradient(135deg, #2563eb 0%, #1d4ed8 48%, #06b6d4 100%)",
+          "gradient": "linear-gradient(135deg, #002bba 0%, #3457dc 55%, #819ffe 100%)",
           "name": "Katalyst energy",
           "slug": "katalyst-energy"
         },
         {
-          "gradient": "linear-gradient(135deg, #0a0a0a 0%, #172554 100%)",
+          "gradient": "linear-gradient(135deg, #0f0f0f 0%, #191a1d 100%)",
           "name": "Katalyst night",
           "slug": "katalyst-night"
         }
@@ -26,38 +26,38 @@
           "slug": "white"
         },
         {
-          "color": "#fafafa",
-          "name": "Paper",
+          "color": "#eeeae8",
+          "name": "Canvas",
           "slug": "paper"
         },
         {
-          "color": "#e5e7eb",
+          "color": "#b7b2b1",
           "name": "Line",
           "slug": "line"
         },
         {
-          "color": "#737373",
+          "color": "#575960",
           "name": "Muted",
           "slug": "muted"
         },
         {
-          "color": "#171717",
+          "color": "#121212",
           "name": "Ink",
           "slug": "ink"
         },
         {
-          "color": "#2563eb",
+          "color": "#002bba",
           "name": "Blue",
           "slug": "blue"
         },
         {
-          "color": "#1d4ed8",
+          "color": "#001f88",
           "name": "Deep blue",
           "slug": "deep-blue"
         },
         {
-          "color": "#06b6d4",
-          "name": "Electric cyan",
+          "color": "#819ffe",
+          "name": "Highlight",
           "slug": "electric-cyan"
         }
       ]
@@ -110,9 +110,14 @@
       "fluid": true,
       "fontFamilies": [
         {
-          "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+          "fontFamily": "Manrope, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "name": "Katalyst Sans",
           "slug": "katalyst-sans"
+        },
+        {
+          "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+          "name": "Katalyst Mono",
+          "slug": "katalyst-mono"
         }
       ],
       "fontSizes": [
@@ -187,9 +192,9 @@
       },
       "heading": {
         "typography": {
-          "fontWeight": "700",
-          "letterSpacing": "-0.035em",
-          "lineHeight": "1.05"
+          "fontWeight": "600",
+          "letterSpacing": "-0.055em",
+          "lineHeight": "1"
         }
       },
       "link": {

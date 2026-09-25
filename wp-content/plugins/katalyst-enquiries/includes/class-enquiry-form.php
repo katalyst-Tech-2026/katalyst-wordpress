@@ -122,9 +122,15 @@ final class Enquiry_Form {
 	/**
 	 * Render the project enquiry shortcode.
 	 */
-	public function render(): string {
-		$success = 'received' === sanitize_key( $this->get_string( 'enquiry' ) );
-		$started = time();
+	public function render( array $attributes = array() ): string {
+		$attributes = shortcode_atts(
+			array( 'variant' => 'default' ),
+			$attributes,
+			self::SHORTCODE
+		);
+		$is_planner = 'planner' === sanitize_key( (string) $attributes['variant'] );
+		$success    = 'received' === sanitize_key( $this->get_string( 'enquiry' ) );
+		$started    = time();
 
 		if ( $this->is_turnstile_configured() ) {
 			wp_enqueue_script(
@@ -141,21 +147,29 @@ final class Enquiry_Form {
 
 		ob_start();
 		?>
-		<section id="project-enquiry" class="mx-auto w-full max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
-			<div class="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+		<section
+			id="project-enquiry"
+			class="<?php echo esc_attr( $is_planner ? 'katalyst-planner-enquiry' : 'mx-auto w-full max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8' ); ?>"
+			data-katalyst-enquiry-form
+			data-has-errors="<?php echo $this->errors ? 'true' : 'false'; ?>"
+			data-submitted="<?php echo $success ? 'true' : 'false'; ?>"
+		>
+			<div class="<?php echo esc_attr( $is_planner ? '' : 'grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20' ); ?>">
+				<?php if ( ! $is_planner ) : ?>
 				<div>
 					<p class="katalyst-eyebrow"><?php esc_html_e( 'Start a project', 'katalyst-enquiries' ); ?></p>
 					<h2 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-						<?php esc_html_e( 'Tell us what you want to move forward.', 'katalyst-enquiries' ); ?>
+						<?php esc_html_e( 'Start with the outcome you need.', 'katalyst-enquiries' ); ?>
 					</h2>
 					<p class="mt-6 text-lg leading-8 text-neutral-600">
-						<?php esc_html_e( 'Share the context, the challenge and what a strong outcome would look like. We store your enquiry securely in WordPress and will add email notifications later.', 'katalyst-enquiries' ); ?>
+						<?php esc_html_e( 'Share the current situation, what is not working, and what should improve. You do not need to choose the technology before the conversation.', 'katalyst-enquiries' ); ?>
 					</p>
 					<div class="mt-10 rounded-3xl bg-blue-50 p-6 text-sm leading-6 text-blue-950">
 						<p class="font-bold"><?php esc_html_e( 'What happens next?', 'katalyst-enquiries' ); ?></p>
-						<p class="mt-2"><?php esc_html_e( 'A Katalyst administrator reviews the enquiry in WordPress and responds using the email you provide.', 'katalyst-enquiries' ); ?></p>
+						<p class="mt-2"><?php esc_html_e( 'Katalyst reviews the context, identifies any missing decisions, and responds with the most useful next step—usually a focused call, a short discovery engagement, or a clear reason not to proceed.', 'katalyst-enquiries' ); ?></p>
 					</div>
 				</div>
+				<?php endif; ?>
 
 				<div class="rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-xl shadow-blue-950/5 sm:p-10">
 					<?php if ( $success ) : ?>
@@ -180,11 +194,11 @@ final class Enquiry_Form {
 							<?php $this->render_text_field( 'company', __( 'Company or organisation', 'katalyst-enquiries' ), 'text', false, 'organization', 160 ); ?>
 
 							<div class="grid gap-6 sm:grid-cols-2">
-								<?php $this->render_select_field( 'service', __( 'What can we help with?', 'katalyst-enquiries' ), $this->service_options() ); ?>
-								<?php $this->render_select_field( 'budget', __( 'Approximate budget (USD)', 'katalyst-enquiries' ), $this->budget_options() ); ?>
+								<?php $this->render_select_field( 'service', __( 'What can we help with?', 'katalyst-enquiries' ), self::service_options() ); ?>
+								<?php $this->render_select_field( 'budget', __( 'Approximate budget (USD)', 'katalyst-enquiries' ), self::budget_options() ); ?>
 							</div>
 
-							<?php $this->render_select_field( 'timeline', __( 'Preferred timeline', 'katalyst-enquiries' ), $this->timeline_options() ); ?>
+							<?php $this->render_select_field( 'timeline', __( 'Preferred timeline', 'katalyst-enquiries' ), self::timeline_options() ); ?>
 
 							<?php $this->render_message_field(); ?>
 
@@ -277,15 +291,15 @@ final class Enquiry_Form {
 			$this->errors['company'] = __( 'Keep the company name under 160 characters.', 'katalyst-enquiries' );
 		}
 
-		if ( ! array_key_exists( $values['service'], $this->service_options() ) ) {
+		if ( ! array_key_exists( $values['service'], self::service_options() ) ) {
 			$this->errors['service'] = __( 'Choose the service that best fits your project.', 'katalyst-enquiries' );
 		}
 
-		if ( ! array_key_exists( $values['budget'], $this->budget_options() ) ) {
+		if ( ! array_key_exists( $values['budget'], self::budget_options() ) ) {
 			$this->errors['budget'] = __( 'Choose an approximate budget.', 'katalyst-enquiries' );
 		}
 
-		if ( ! array_key_exists( $values['timeline'], $this->timeline_options() ) ) {
+		if ( ! array_key_exists( $values['timeline'], self::timeline_options() ) ) {
 			$this->errors['timeline'] = __( 'Choose a preferred timeline.', 'katalyst-enquiries' );
 		}
 
@@ -324,9 +338,9 @@ final class Enquiry_Form {
 					Enquiry_Post_Type::META_NAME       => $values['name'],
 					Enquiry_Post_Type::META_EMAIL      => $values['email'],
 					Enquiry_Post_Type::META_COMPANY    => $values['company'],
-					Enquiry_Post_Type::META_SERVICE    => $this->service_options()[ $values['service'] ],
-					Enquiry_Post_Type::META_BUDGET     => $this->budget_options()[ $values['budget'] ],
-					Enquiry_Post_Type::META_TIMELINE   => $this->timeline_options()[ $values['timeline'] ],
+					Enquiry_Post_Type::META_SERVICE    => self::service_options()[ $values['service'] ],
+					Enquiry_Post_Type::META_BUDGET     => self::budget_options()[ $values['budget'] ],
+					Enquiry_Post_Type::META_TIMELINE   => self::timeline_options()[ $values['timeline'] ],
 					Enquiry_Post_Type::META_CONSENT    => __( 'Agreed', 'katalyst-enquiries' ),
 					Enquiry_Post_Type::META_SOURCE     => $this->safe_return_url(),
 					Enquiry_Post_Type::META_REQUEST_ID => $request_id,
@@ -472,13 +486,13 @@ final class Enquiry_Form {
 	 *
 	 * @return array<string, string>
 	 */
-	private function service_options(): array {
+	public static function service_options(): array {
 		return array(
-			'strategy-consulting' => __( 'Strategy & consulting', 'katalyst-enquiries' ),
-			'brand-experience'    => __( 'Brand & experience', 'katalyst-enquiries' ),
-			'web-development'     => __( 'Website development', 'katalyst-enquiries' ),
-			'product-development' => __( 'Software or product development', 'katalyst-enquiries' ),
-			'growth-support'      => __( 'Growth & ongoing support', 'katalyst-enquiries' ),
+			'launch'              => __( 'Launch a website, portal, or product', 'katalyst-enquiries' ),
+			'modernise'           => __( 'Modernise an existing website or system', 'katalyst-enquiries' ),
+			'automation-ai'       => __( 'Automate a process or add practical AI', 'katalyst-enquiries' ),
+			'ongoing-support'     => __( 'Ongoing care and product improvement', 'katalyst-enquiries' ),
+			'strategy-consulting' => __( 'Strategy or technical direction', 'katalyst-enquiries' ),
 			'not-sure'            => __( 'Not sure yet', 'katalyst-enquiries' ),
 		);
 	}
@@ -488,7 +502,7 @@ final class Enquiry_Form {
 	 *
 	 * @return array<string, string>
 	 */
-	private function budget_options(): array {
+	public static function budget_options(): array {
 		return array(
 			'under-5k' => __( 'Under $5,000', 'katalyst-enquiries' ),
 			'5k-15k'   => __( '$5,000–$15,000', 'katalyst-enquiries' ),
@@ -504,7 +518,7 @@ final class Enquiry_Form {
 	 *
 	 * @return array<string, string>
 	 */
-	private function timeline_options(): array {
+	public static function timeline_options(): array {
 		return array(
 			'asap'           => __( 'As soon as possible', 'katalyst-enquiries' ),
 			'one-three'      => __( 'Within 1–3 months', 'katalyst-enquiries' ),

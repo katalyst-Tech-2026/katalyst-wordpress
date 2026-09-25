@@ -1,25 +1,46 @@
 <?php
 /**
- * Title: Start a project call to action
+ * Title: Gravity project call to action
  * Slug: custom-theme/project-cta
  * Categories: custom-theme-sections
- * Description: A strong closing conversion section.
+ * Description: An interactive closing section with draggable service labels.
  * Viewport Width: 1440
  *
  * @package CustomTheme
  */
 
 ?>
-<!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignwide" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--70)">
-	<!-- wp:group {"className":"katalyst-cta","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","right":"var:preset|spacing|60","bottom":"var:preset|spacing|60","left":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
-	<div class="wp-block-group katalyst-cta" style="padding-top:var(--wp--preset--spacing--60);padding-right:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60);padding-left:var(--wp--preset--spacing--60)">
-		<!-- wp:paragraph {"style":{"typography":{"fontSize":"0.875rem","fontWeight":"700","letterSpacing":"0.18em","textTransform":"uppercase"}}} --><p style="font-size:0.875rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase"><?php esc_html_e( 'Ready when you are', 'custom-theme' ); ?></p><!-- /wp:paragraph -->
-		<!-- wp:heading {"level":2,"fontSize":"heading-2","style":{"spacing":{"margin":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|50"}}}} --><h2 class="wp-block-heading has-heading-2-font-size" style="margin-top:var(--wp--preset--spacing--30);margin-bottom:var(--wp--preset--spacing--50)"><?php esc_html_e( 'Have an ambitious idea? Let’s turn it into momentum.', 'custom-theme' ); ?></h2><!-- /wp:heading -->
-		<!-- wp:buttons -->
-		<div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"white","textColor":"ink"} --><div class="wp-block-button"><a class="wp-block-button__link has-ink-color has-white-background-color has-text-color has-background wp-element-button" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Start a project', 'custom-theme' ); ?></a></div><!-- /wp:button --></div>
-		<!-- /wp:buttons -->
+<!-- wp:group {"tagName":"section","align":"full","className":"katalyst-gravity-cta","layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull katalyst-gravity-cta">
+	<!-- wp:html -->
+	<div class="katalyst-gravity-cta__objects" aria-hidden="true">
+		<span class="katalyst-gravity-cta__object">Web design</span>
+		<span class="katalyst-gravity-cta__object">Brand strategy</span>
+		<span class="katalyst-gravity-cta__object">3D models</span>
+		<span class="katalyst-gravity-cta__object">Interactions</span>
+		<span class="katalyst-gravity-cta__object">UI/UX</span>
+		<span class="katalyst-gravity-cta__object">Guidelines</span>
+		<span class="katalyst-gravity-cta__object">App design</span>
+		<span class="katalyst-gravity-cta__object">Packaging</span>
+		<span class="katalyst-gravity-cta__object">Development</span>
+		<span class="katalyst-gravity-cta__object">Print design</span>
+		<span class="katalyst-gravity-cta__object">Branding</span>
+		<span class="katalyst-gravity-cta__object">Applications</span>
+		<span class="katalyst-gravity-cta__object">Visual identity</span>
+		<span class="katalyst-gravity-cta__object">Logo design</span>
+	</div>
+	<!-- /wp:html -->
+
+	<!-- wp:group {"className":"katalyst-gravity-cta__content","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group katalyst-gravity-cta__content">
+		<!-- wp:paragraph {"className":"katalyst-gravity-cta__eyebrow"} -->
+		<p class="katalyst-gravity-cta__eyebrow"><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">[ <?php esc_html_e( 'Write a line', 'custom-theme' ); ?> ]</a></p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:heading {"level":2,"className":"katalyst-gravity-cta__title"} -->
+		<h2 class="wp-block-heading katalyst-gravity-cta__title"><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Let’s talk about your project', 'custom-theme' ); ?></a></h2>
+		<!-- /wp:heading -->
 	</div>
 	<!-- /wp:group -->
-</div>
+</section>
 <!-- /wp:group -->

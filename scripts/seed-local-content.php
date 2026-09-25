@@ -21,11 +21,27 @@ if (
 function katalyst_seed_pattern( string $slug ): string {
 	$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( $slug );
 
-	if ( ! is_array( $pattern ) || empty( $pattern['content'] ) ) {
+	if ( is_array( $pattern ) && ! empty( $pattern['content'] ) ) {
+		return (string) $pattern['content'];
+	}
+
+	$theme_prefix = get_stylesheet() . '/';
+
+	if ( ! str_starts_with( $slug, $theme_prefix ) ) {
 		WP_CLI::error( sprintf( 'Required block pattern is not registered: %s', $slug ) );
 	}
 
-	return (string) $pattern['content'];
+	$pattern_name = substr( $slug, strlen( $theme_prefix ) );
+	$pattern_path = get_theme_file_path( 'patterns/' . sanitize_file_name( $pattern_name ) . '.php' );
+
+	if ( ! is_readable( $pattern_path ) ) {
+		WP_CLI::error( sprintf( 'Required block pattern could not be read: %s', $slug ) );
+	}
+
+	ob_start();
+	include $pattern_path;
+
+	return (string) ob_get_clean();
 }
 
 /**
@@ -55,61 +71,24 @@ function katalyst_seed_page( string $title, string $slug, string $content = '' )
 	return (int) $page_id;
 }
 
-$home_content = implode(
-	"\n\n",
-	array(
-		katalyst_seed_pattern( 'custom-theme/agency-hero' ),
-		katalyst_seed_pattern( 'custom-theme/services-grid' ),
-		katalyst_seed_pattern( 'custom-theme/process' ),
-		katalyst_seed_pattern( 'custom-theme/project-cta' ),
-	)
-);
+$home_content     = '';
+$services_content = '';
+$work_content     = '';
+$about_content    = '';
+$contact_content  = '';
 
-$services_content = implode(
-	"\n\n",
-	array(
-		'<!-- wp:paragraph {"fontSize":"lead","textColor":"muted"} --><p class="has-muted-color has-text-color has-lead-font-size">We bring strategy, creative thinking and engineering together so growing companies can move from uncertainty to a clear, useful result.</p><!-- /wp:paragraph -->',
-		katalyst_seed_pattern( 'custom-theme/services-grid' ),
-		katalyst_seed_pattern( 'custom-theme/process' ),
-		katalyst_seed_pattern( 'custom-theme/project-cta' ),
-	)
-);
-
-$work_content = implode(
-	"\n\n",
-	array(
-		katalyst_seed_pattern( 'custom-theme/work-intro' ),
-		katalyst_seed_pattern( 'custom-theme/project-cta' ),
-	)
-);
-
-$about_content = implode(
-	"\n\n",
-	array(
-		'<!-- wp:paragraph {"fontSize":"lead","textColor":"muted"} --><p class="has-muted-color has-text-color has-lead-font-size">Katalyst Technologies helps startups and growing businesses make clearer decisions, create stronger experiences and build technology that earns its place.</p><!-- /wp:paragraph -->',
-		katalyst_seed_pattern( 'custom-theme/principles' ),
-		katalyst_seed_pattern( 'custom-theme/project-cta' ),
-	)
-);
-
-$contact_content = implode(
-	"\n\n",
-	array(
-		'<!-- wp:paragraph {"fontSize":"lead","textColor":"muted"} --><p class="has-muted-color has-text-color has-lead-font-size">Tell us what you are building, what is getting in the way and what a successful outcome would mean for your business.</p><!-- /wp:paragraph -->',
-		'<!-- wp:separator {"backgroundColor":"line","className":"is-style-wide"} --><hr class="wp-block-separator has-text-color has-line-color has-alpha-channel-opacity has-line-background-color has-background is-style-wide"/><!-- /wp:separator -->',
-		'<!-- wp:shortcode -->[katalyst_project_form]<!-- /wp:shortcode -->',
-	)
-);
+$planner_content = '<!-- wp:shortcode {"className":"alignwide"} -->[katalyst_project_planner]<!-- /wp:shortcode -->';
 
 $home_id     = katalyst_seed_page( 'Home', 'home', $home_content );
 $services_id = katalyst_seed_page( 'Services', 'services', $services_content );
-$work_id     = katalyst_seed_page( 'Work', 'work', $work_content );
+$work_id     = katalyst_seed_page( 'Works', 'work', $work_content );
 $about_id    = katalyst_seed_page( 'About', 'about', $about_content );
 $insights_id = katalyst_seed_page( 'Insights', 'insights' );
+$planner_id  = katalyst_seed_page( 'Project Planner', 'project-planner', $planner_content );
 $contact_id  = katalyst_seed_page( 'Contact', 'contact', $contact_content );
 
 update_option( 'blogname', 'Katalyst Technologies' );
-update_option( 'blogdescription', 'Strategy, design and technology for ambitious businesses.' );
+update_option( 'blogdescription', 'Software, AI and digital products built around useful business outcomes.' );
 update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $home_id );
 update_option( 'page_for_posts', $insights_id );
@@ -129,11 +108,13 @@ foreach ( wp_get_nav_menu_items( $menu_id ) ?: array() as $item ) {
 
 foreach (
 	array(
-		'Services'        => $services_id,
-		'Work'            => $work_id,
+		'Home'            => $home_id,
+		'Works'           => $work_id,
 		'About'           => $about_id,
 		'Insights'        => $insights_id,
-		'Start a project' => $contact_id,
+		'Services'        => $services_id,
+		'Project planner' => $planner_id,
+		'Contact'         => $contact_id,
 	) as $label => $page_id
 ) {
 	wp_update_nav_menu_item(
@@ -167,12 +148,13 @@ flush_rewrite_rules();
 
 WP_CLI::success(
 	sprintf(
-		'Seeded Katalyst Technologies locally: Home %d, Services %d, Work %d, About %d, Insights %d, Contact %d.',
+		'Seeded Katalyst Technologies locally: Home %d, Services %d, Work %d, About %d, Insights %d, Project Planner %d, Contact %d.',
 		$home_id,
 		$services_id,
 		$work_id,
 		$about_id,
 		$insights_id,
+		$planner_id,
 		$contact_id
 	)
 );

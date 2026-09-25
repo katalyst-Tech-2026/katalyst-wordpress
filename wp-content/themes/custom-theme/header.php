@@ -5,45 +5,72 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php body_class( 'katalyst-reference-site' ); ?>>
 <?php wp_body_open(); ?>
-<a class="fixed left-4 top-4 z-50 -translate-y-32 bg-neutral-900 px-4 py-3 text-white transition-transform focus:translate-y-0" href="#primary">
+<?php
+$header_has_media = is_page( array( 'services', 'contact' ) );
+$header_is_inverse = is_front_page() || $header_has_media;
+?>
+<a class="katalyst-skip-link" href="#primary">
 	<?php esc_html_e( 'Skip to content', 'custom-theme' ); ?>
 </a>
-<header class="site-header">
-	<div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
-		<a class="inline-flex items-center gap-3 text-lg font-bold tracking-tight text-neutral-950 no-underline" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-			<span class="inline-flex size-9 items-center justify-center rounded-xl bg-brand-500 text-white" aria-hidden="true">K</span>
-			<span><?php bloginfo( 'name' ); ?></span>
+
+<header class="site-header<?php echo $header_is_inverse ? ' site-header--inverse' : ''; ?><?php echo $header_has_media ? ' site-header--media' : ''; ?>" data-site-header>
+	<a class="site-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+		<img src="<?php echo esc_url( custom_theme_reference_asset_uri( 'logo.png' ) ); ?>" alt="" width="48" height="48">
+		<span><?php bloginfo( 'name' ); ?></span>
+	</a>
+
+	<div class="site-header__controls">
+		<a class="site-header__contact" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">
+			<?php esc_html_e( 'Say hello', 'custom-theme' ); ?>
+			<span aria-hidden="true">&nearr;</span>
 		</a>
-		<?php if ( has_nav_menu( 'primary' ) ) : ?>
-			<button
-				class="menu-toggle"
-				type="button"
-				aria-expanded="false"
-				aria-controls="primary-navigation"
-				data-menu-toggle
-			>
-				<?php esc_html_e( 'Menu', 'custom-theme' ); ?>
-			</button>
-			<nav
-				id="primary-navigation"
-				class="primary-navigation"
-				aria-label="<?php esc_attr_e( 'Primary menu', 'custom-theme' ); ?>"
-				data-primary-navigation
-			>
-				<?php
-				wp_nav_menu(
-					array(
-						'theme_location' => 'primary',
-						'container'      => false,
-						'menu_class'     => 'm-0 flex list-none flex-col gap-4 p-0 md:flex-row md:items-center md:gap-6',
-						'fallback_cb'    => false,
-					)
-				);
-				?>
-			</nav>
-		<?php endif; ?>
+		<button class="theme-toggle" type="button" data-theme-toggle aria-label="<?php esc_attr_e( 'Switch color theme', 'custom-theme' ); ?>">
+			<span class="theme-toggle__label" data-theme-label><?php esc_html_e( 'Night', 'custom-theme' ); ?></span>
+			<span class="theme-toggle__icon" aria-hidden="true"></span>
+		</button>
+		<button
+			class="menu-toggle"
+			type="button"
+			aria-expanded="false"
+			aria-controls="site-menu"
+			data-menu-toggle
+		>
+			<span class="menu-toggle__label"><?php esc_html_e( 'Menu', 'custom-theme' ); ?></span>
+			<span class="menu-toggle__lines" aria-hidden="true"><i></i><i></i></span>
+		</button>
 	</div>
 </header>
-<main id="primary" class="min-h-[70vh]">
+
+<div id="site-menu" class="site-menu" data-site-menu aria-hidden="true">
+	<div class="site-menu__backdrop"></div>
+	<div class="site-menu__panel">
+		<div class="site-menu__brand" aria-hidden="true">
+			<img src="<?php echo esc_url( custom_theme_reference_asset_uri( 'logo.png' ) ); ?>" alt="" width="64" height="64">
+		</div>
+		<button class="site-menu__close" type="button" data-menu-close>
+			<span><?php esc_html_e( 'Close menu', 'custom-theme' ); ?></span>
+			<i aria-hidden="true"></i>
+		</button>
+		<nav class="site-menu__navigation" aria-label="<?php esc_attr_e( 'Primary menu', 'custom-theme' ); ?>">
+			<ol>
+				<?php foreach ( custom_theme_primary_navigation_items() as $index => $item ) : ?>
+					<li>
+						<span>/ <?php echo esc_html( str_pad( (string) ( $index + 1 ), 2, '0', STR_PAD_LEFT ) ); ?></span>
+						<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		</nav>
+		<?php $contact = custom_theme_public_contact_details(); ?>
+		<div class="site-menu__contact">
+			<a href="mailto:<?php echo esc_attr( antispambot( $contact['email'] ) ); ?>">
+				<?php echo esc_html( antispambot( $contact['email'] ) ); ?>
+			</a>
+			<p><?php echo esc_html( $contact['availability'] ); ?></p>
+		</div>
+	</div>
+</div>
+
+<main id="primary">

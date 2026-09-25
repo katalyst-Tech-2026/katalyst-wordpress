@@ -1,0 +1,51 @@
+.katalyst-ai-sidebar .components-panel__body {
+	border-top: 0;
+}
+
+.katalyst-ai-generate {
+	display: inline-flex;
+	gap: 0.4rem;
+	justify-content: center;
+	width: 100%;
+}
+
+.katalyst-ai-spinner {
+	height: 1rem;
+	margin: 0;
+	width: 1rem;
+}
+
+.katalyst-ai-preview {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	max-height: 24rem;
+	overflow: auto;
+	padding: 1rem;
+}
+
+.katalyst-ai-preview > :first-child {
+	margin-top: 0;
+}
+
+.katalyst-ai-preview > :last-child {
+	margin-bottom: 0;
+}
+
+.katalyst-ai-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.katalyst-ai-usage,
+.katalyst-ai-privacy {
+	color: #646970;
+	font-size: 0.75rem;
+	line-height: 1.5;
+}
+
+.katalyst-ai-privacy {
+	margin: 1rem;
+}
