@@ -68,9 +68,40 @@ docker compose --profile tools run --rm -T wpcli \
 ```
 
 The seed command intentionally refuses to run outside the local WordPress
-environment. It creates Home, Services, Works, About, Insights and Contact,
-assigns the specialized public templates, and leaves their editor content empty
-for optional supplementary Gutenberg blocks.
+environment. It creates missing pages and preserves existing page content.
+
+**Home, About, Services, Works and Contact are edited directly in Gutenberg.**
+Open **Pages**, select a page, change its headings, text, images or links, and
+click **Save**. Named sections appear in List View and use content-only layout
+locks so routine changes preserve the design. Select an image to replace it.
+The theme supplies the same visual system in the editor and on the public page.
+Named PHP page templates preserve the rendering if a page's slug changes.
+
+Services, project cards and recent insights remain live collections: manage
+their entries through **Services**, **Projects** and **Posts**. Their editor
+previews include a **Manage content** link. The Contact introduction, next-step
+message and public contact details are editable blocks; the form fields,
+validation, Turnstile protection and email handling remain in the enquiry
+plugin. Form previews cannot submit enquiries from the editor.
+
+Homepage artwork is initialized from the current project images, then belongs
+to the page so managers can replace it independently. Shared default sections
+such as offers and support plans are copied, not synced: editing one page does
+not unexpectedly change another. The site-wide header and footer remain shared
+theme components outside the page editors.
+
+The one-time migration stores the existing design as native blocks, retaining
+any supplementary page content in its original position. Subsequent requests
+and local seed runs preserve saved edits, including intentionally empty pages.
+Production converts its own content when the code is deployed; local database
+content and test edits are not copied to production. File rollback does not
+undo content migrations; retain page-content backups/revisions for recovery.
+
+Run the local page content regression checks with:
+
+```bash
+docker compose --profile tools run --rm -T wpcli eval-file scripts/test-page-content.php
+```
 
 The **Services** administration menu manages individual service pages with the
 Gutenberg editor. The existing `/services/` page remains the overview, while
@@ -311,12 +342,12 @@ Pushes to `main` run `.github/workflows/deploy-production.yml`. The workflow:
 
 1. Installs locked frontend dependencies with `npm ci`.
 2. Builds optimized Vite and Tailwind assets.
-3. Creates runtime-only theme, Katalyst AI, enquiries, projects, and services
-   plugin artifacts.
+3. Creates runtime-only theme, Katalyst AI, enquiries, projects, services and
+   admin MU-plugin artifacts.
 4. Uploads them as immutable releases.
 5. Atomically points the production theme and plugins at those releases.
-6. Checks the deployed assets and public site, restoring the previous releases
-   if a check fails.
+6. Checks the deployed editor/admin assets, the login page's generated stylesheet
+   URL and the public pages, restoring the previous releases if a check fails.
 
 The workflow connects as the restricted `wpdeploy` user. It can write only to
 `/var/www/wp.katalyst.tech-deploy`; it cannot use `sudo` or read
@@ -332,5 +363,8 @@ plugins. The Katalyst Admin MU plugin similarly needs its loader file and asset
 directory linked to
 `/var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin/current`; the
 workflow then deploys and rolls that release back atomically as well. Production
+admin asset URLs use the public MU-plugin loader path, not the filesystem path
+of the symlinked release. The login-page check catches broken generated URLs
+even when the static files were uploaded successfully. Production
 verification fails if the Services or Projects REST route is unavailable, so an
 inactive or missing plugin cannot be hidden by theme fallback content.

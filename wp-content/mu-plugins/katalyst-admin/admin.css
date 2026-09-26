@@ -925,12 +925,12 @@ body.katalyst-admin.block-editor-page .components-tab-panel__tabs {
 	color: var(--katalyst-admin-ink);
 }
 
-body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive) {
+body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive, .is-pressed) {
 	color: var(--katalyst-admin-ink);
 }
 
-body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive):hover,
-body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive):focus {
+body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive, .is-pressed):hover,
+body.katalyst-admin.block-editor-page .components-button:not(.is-primary, .is-destructive, .is-pressed):focus {
 	background: var(--katalyst-admin-subtle-strong);
 	color: var(--katalyst-admin-ink);
 }

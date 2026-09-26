@@ -45,10 +45,15 @@ function katalyst_seed_pattern( string $slug ): string {
 }
 
 /**
- * Create or update a local page by slug.
+ * Create a missing local page without overwriting manager edits.
  */
 function katalyst_seed_page( string $title, string $slug, string $content = '' ): int {
 	$existing = get_page_by_path( $slug, OBJECT, 'page' );
+
+	if ( $existing instanceof WP_Post ) {
+		return $existing->ID;
+	}
+
 	$post     = array(
 		'post_title'   => $title,
 		'post_name'    => $slug,
@@ -57,12 +62,7 @@ function katalyst_seed_page( string $title, string $slug, string $content = '' )
 		'post_type'    => 'page',
 	);
 
-	if ( $existing instanceof WP_Post ) {
-		$post['ID'] = $existing->ID;
-		$page_id    = wp_update_post( $post, true );
-	} else {
-		$page_id = wp_insert_post( $post, true );
-	}
+	$page_id = wp_insert_post( $post, true );
 
 	if ( is_wp_error( $page_id ) ) {
 		WP_CLI::error( $page_id->get_error_message() );
@@ -74,7 +74,6 @@ function katalyst_seed_page( string $title, string $slug, string $content = '' )
 $home_content     = '';
 $services_content = '';
 $work_content     = '';
-$about_content    = '';
 $contact_content  = '';
 
 $planner_content = '<!-- wp:shortcode {"className":"alignwide"} -->[katalyst_project_planner]<!-- /wp:shortcode -->';
@@ -82,7 +81,7 @@ $planner_content = '<!-- wp:shortcode {"className":"alignwide"} -->[katalyst_pro
 $home_id     = katalyst_seed_page( 'Home', 'home', $home_content );
 $services_id = katalyst_seed_page( 'Services', 'services', $services_content );
 $work_id     = katalyst_seed_page( 'Works', 'work', $work_content );
-$about_id    = katalyst_seed_page( 'About', 'about', $about_content );
+$about_id    = katalyst_seed_page( 'About', 'about' );
 $insights_id = katalyst_seed_page( 'Insights', 'insights' );
 $planner_id  = katalyst_seed_page( 'Project Planner', 'project-planner', $planner_content );
 $contact_id  = katalyst_seed_page( 'Contact', 'contact', $contact_content );
@@ -93,6 +92,8 @@ update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $home_id );
 update_option( 'page_for_posts', $insights_id );
 update_option( 'permalink_structure', '/%postname%/' );
+
+custom_theme_migrate_editable_pages();
 
 $menu_name = 'Primary menu';
 $menu      = wp_get_nav_menu_object( $menu_name );

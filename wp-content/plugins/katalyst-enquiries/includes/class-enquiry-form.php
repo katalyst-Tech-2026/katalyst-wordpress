@@ -128,9 +128,11 @@ final class Enquiry_Form {
 			$attributes,
 			self::SHORTCODE
 		);
-		$is_planner = 'planner' === sanitize_key( (string) $attributes['variant'] );
-		$success    = 'received' === sanitize_key( $this->get_string( 'enquiry' ) );
-		$started    = time();
+		$variant       = sanitize_key( (string) $attributes['variant'] );
+		$is_compact    = in_array( $variant, array( 'planner', 'embedded' ), true );
+		$compact_class = 'planner' === $variant ? 'katalyst-planner-enquiry' : 'katalyst-embedded-enquiry';
+		$success       = 'received' === sanitize_key( $this->get_string( 'enquiry' ) );
+		$started       = time();
 
 		if ( $this->is_turnstile_configured() ) {
 			wp_enqueue_script(
@@ -149,13 +151,13 @@ final class Enquiry_Form {
 		?>
 		<section
 			id="project-enquiry"
-			class="<?php echo esc_attr( $is_planner ? 'katalyst-planner-enquiry' : 'mx-auto w-full max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8' ); ?>"
+			class="<?php echo esc_attr( $is_compact ? $compact_class : 'mx-auto w-full max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8' ); ?>"
 			data-katalyst-enquiry-form
 			data-has-errors="<?php echo $this->errors ? 'true' : 'false'; ?>"
 			data-submitted="<?php echo $success ? 'true' : 'false'; ?>"
 		>
-			<div class="<?php echo esc_attr( $is_planner ? '' : 'grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20' ); ?>">
-				<?php if ( ! $is_planner ) : ?>
+			<div class="<?php echo esc_attr( $is_compact ? '' : 'grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20' ); ?>">
+				<?php if ( ! $is_compact ) : ?>
 				<div>
 					<p class="katalyst-eyebrow"><?php esc_html_e( 'Start a project', 'katalyst-enquiries' ); ?></p>
 					<h2 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">

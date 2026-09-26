@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "./pages/home.css";
 @source "../../*.php";
 @source "../../inc";
 @source "../../patterns";
@@ -6,6 +7,8 @@
 @source "../js";
 @source "../../../../plugins/katalyst-enquiries";
 @source "../../../../plugins/katalyst-ai";
+/* WordPress uses size-full as an image size name, not a sizing utility. */
+@source not inline("size-full");
 
 @theme {
   --font-sans:
@@ -159,6 +162,32 @@ button {
 main {
   position: relative;
   z-index: 1;
+}
+
+:is(.katalyst-about-section, .katalyst-page-section),
+:is(.katalyst-about-section, .katalyst-page-section) :where(.wp-block-group) > * {
+  margin-block: 0;
+}
+
+.katalyst-page-section .wp-block-image img {
+  display: block;
+}
+
+.katalyst-page-section .katalyst-reference-hero__image img,
+.katalyst-page-section .katalyst-parallax-divider__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.katalyst-page-section .katalyst-reference-hero__image {
+  overflow: hidden;
+}
+
+.katalyst-page-section .katalyst-parallax-divider__image {
+  width: 116%;
+  height: 116%;
+  max-width: none;
 }
 
 .katalyst-shell {
@@ -765,7 +794,8 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   letter-spacing: -0.06em;
 }
 
-.katalyst-stat span {
+.katalyst-stat span,
+.katalyst-stat-description {
   max-width: 23rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -876,7 +906,8 @@ html[data-theme="dark"] .theme-toggle__icon::before {
 }
 
 .katalyst-offer-card > a,
-.katalyst-support-grid article > a {
+.katalyst-support-grid article > a,
+.katalyst-card-action a {
   display: inline-flex;
   gap: 0.55rem;
   align-items: center;
@@ -891,6 +922,11 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   text-decoration: none;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.katalyst-offer-card > .katalyst-card-action,
+.katalyst-support-grid article > .katalyst-card-action {
+  margin-top: auto;
 }
 
 .katalyst-proof-section {
@@ -914,7 +950,8 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   border-top: 1px solid var(--k-line);
 }
 
-.katalyst-proof-list li > span {
+.katalyst-proof-list li > span,
+.katalyst-proof-number {
   color: var(--k-subtle);
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1051,6 +1088,10 @@ html[data-theme="dark"] .theme-toggle__icon::before {
 
 .katalyst-section-heading--action > div {
   grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.katalyst-section-heading--action > div > .katalyst-text-link {
+  font-size: 0.72rem;
 }
 
 .katalyst-service-directory {
@@ -1318,7 +1359,8 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   border-bottom: 1px solid var(--k-line);
 }
 
-.katalyst-tech-item > span {
+.katalyst-tech-item > span,
+.katalyst-tech-initial {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1732,7 +1774,8 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   border-top: 1px solid var(--k-line);
 }
 
-.katalyst-milestone-list time {
+.katalyst-milestone-list time,
+.katalyst-milestone-year {
   color: var(--k-subtle);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -1757,6 +1800,12 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   font-size: 1.5rem;
 }
 
+.katalyst-about-section .katalyst-discipline-grid article::before {
+  content: "\2197";
+  color: var(--k-text);
+  font-size: 1.5rem;
+}
+
 .katalyst-contact-section {
   padding-top: 0;
 }
@@ -1775,6 +1824,46 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   font-size: clamp(2.5rem, 5vw, 5.4rem);
   line-height: 0.98;
   letter-spacing: -0.055em;
+}
+
+.katalyst-enquiry-layout {
+  display: grid;
+  gap: 3rem;
+  padding-block: var(--k-section-space);
+}
+
+.katalyst-enquiry-layout #project-enquiry {
+  padding: 0;
+}
+
+.katalyst-enquiry-introduction h2 {
+  margin-top: 1rem;
+  color: var(--k-text);
+  font-size: clamp(2.5rem, 5vw, 5.4rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.katalyst-enquiry-introduction .katalyst-enquiry-description {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 2rem;
+}
+
+.katalyst-enquiry-introduction .katalyst-enquiry-next {
+  margin-top: 2.5rem;
+}
+
+.katalyst-enquiry-next p + p {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .katalyst-enquiry-layout {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 5rem;
+  }
 }
 
 .katalyst-contact-section #project-enquiry > div > div:last-child {
@@ -1800,6 +1889,15 @@ html[data-theme="dark"] .theme-toggle__icon::before {
 .katalyst-contact-section h3,
 .katalyst-contact-section strong {
   color: var(--k-text);
+}
+
+.katalyst-contact-section .katalyst-enquiry-next strong {
+  color: inherit;
+}
+
+.katalyst-contact-section #katalyst-message-help,
+.katalyst-contact-section #katalyst-consent-help {
+  color: var(--k-muted);
 }
 
 .katalyst-contact-section input::placeholder,

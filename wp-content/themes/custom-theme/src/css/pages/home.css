@@ -1,0 +1,31 @@
+.katalyst-page-section .katalyst-reference-hero__image {
+  height: auto;
+}
+
+.editor-styles-wrapper .katalyst-reference-hero .katalyst-reference-hero__media,
+.editor-styles-wrapper .katalyst-reference-hero .katalyst-reference-hero__image,
+.editor-styles-wrapper
+  .katalyst-page-section.katalyst-parallax-divider
+  .katalyst-parallax-divider__image {
+  position: absolute;
+  margin: 0;
+}
+
+.editor-styles-wrapper .katalyst-reference-hero__media > .wp-block-html {
+  position: static;
+  margin: 0;
+}
+
+.editor-styles-wrapper .katalyst-reference-hero .katalyst-reference-hero__inner,
+.editor-styles-wrapper .katalyst-reference-hero__controls > .wp-block,
+.editor-styles-wrapper .katalyst-reference-hero__links > .wp-block {
+  margin-block: 0;
+}
+
+.editor-styles-wrapper .katalyst-reference-hero__image img,
+.editor-styles-wrapper
+  .katalyst-page-section.katalyst-parallax-divider
+  .katalyst-parallax-divider__image img {
+  /* Gutenberg's inline auto height must not change the fixed artwork crop. */
+  height: 100% !important;
+}

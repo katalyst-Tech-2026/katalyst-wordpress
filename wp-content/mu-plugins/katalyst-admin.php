@@ -25,6 +25,7 @@ const VERSION = '0.2.0';
 
 /**
  * Return an asset URL with a file-based cache version.
+ * Use the public loader path because __FILE__ resolves into production releases.
  *
  * @return array{url: string, version: string}
  */
@@ -32,7 +33,7 @@ function asset(string $filename): array {
 	$path = __DIR__ . '/katalyst-admin/' . $filename;
 
 	return array(
-		'url'     => plugins_url('katalyst-admin/' . $filename, __FILE__),
+		'url'     => plugins_url('katalyst-admin/' . $filename, WPMU_PLUGIN_DIR . '/katalyst-admin.php'),
 		'version' => is_file($path) ? (string) filemtime($path) : VERSION,
 	);
 }

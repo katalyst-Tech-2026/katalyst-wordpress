@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/inc/reference-site.php';
+require_once __DIR__ . '/inc/live-blocks.php';
+require_once __DIR__ . '/inc/editable-pages.php';
 
 /**
  * Register theme features.
@@ -301,11 +303,11 @@ function custom_theme_parse_seed_blocks( string $markup ): array {
 }
 
 /**
- * Read one registered theme pattern as parsed blocks.
+ * Read a theme pattern directly, including patterns added since the theme cache.
  *
  * @return array<int, array<string, mixed>>
  */
-function custom_theme_legacy_pattern_blocks( string $name ): array {
+function custom_theme_pattern_blocks( string $name ): array {
 	$path = get_theme_file_path( 'patterns/' . sanitize_file_name( $name ) . '.php' );
 
 	if ( ! is_readable( $path ) ) {
@@ -337,7 +339,7 @@ function custom_theme_legacy_seed_block_hashes(): array {
 			'principles',
 		) as $pattern_name
 	) {
-		$patterns[ $pattern_name ] = custom_theme_legacy_pattern_blocks( $pattern_name );
+		$patterns[ $pattern_name ] = custom_theme_pattern_blocks( $pattern_name );
 	}
 
 	$paragraph = static fn ( string $text ): array => custom_theme_parse_seed_blocks(

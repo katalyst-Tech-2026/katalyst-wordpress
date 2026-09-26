@@ -111,6 +111,7 @@ jobs:
           test -f "$artifact/katalyst-admin.php"
           test -f "$artifact/katalyst-admin/admin.css"
           test -f "$artifact/katalyst-admin/admin.js"
+          test -f "$artifact/katalyst-admin/login.css"
 
       - name: Configure deployment SSH
         env:
@@ -276,13 +277,35 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            "https://wp.katalyst.tech/wp-content/mu-plugins/katalyst-admin/admin.js?release=$GITHUB_SHA" \
-            --output "$RUNNER_TEMP/deployed-katalyst-admin.js"
+            "https://wp.katalyst.tech/wp-content/themes/custom-theme/assets/js/editor-blocks.js?release=$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/deployed-editor-blocks.js"
           test "$(
-            sha256sum "$RUNNER_TEMP/katalyst-admin/katalyst-admin/admin.js" | cut -d' ' -f1
+            sha256sum "$RUNNER_TEMP/custom-theme/assets/js/editor-blocks.js" | cut -d' ' -f1
           )" = "$(
-            sha256sum "$RUNNER_TEMP/deployed-katalyst-admin.js" | cut -d' ' -f1
+            sha256sum "$RUNNER_TEMP/deployed-editor-blocks.js" | cut -d' ' -f1
           )"
+          for admin_asset in admin.css admin.js login.css; do
+            curl --fail --silent --show-error \
+              --retry 5 --retry-delay 3 --retry-all-errors \
+              --max-time 30 \
+              "https://wp.katalyst.tech/wp-content/mu-plugins/katalyst-admin/$admin_asset?release=$GITHUB_SHA" \
+              --output "$RUNNER_TEMP/deployed-$admin_asset"
+            test "$(
+              sha256sum "$RUNNER_TEMP/katalyst-admin/katalyst-admin/$admin_asset" | cut -d' ' -f1
+            )" = "$(
+              sha256sum "$RUNNER_TEMP/deployed-$admin_asset" | cut -d' ' -f1
+            )"
+          done
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
+            "https://wp.katalyst.tech/wp-login.php?release=$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/login.html"
+          if ! grep -oE "<link[^>]*[[:space:]]id=['\"]katalyst-admin-login-css['\"][^>]*>" "$RUNNER_TEMP/login.html" |
+            grep -Eq "[[:space:]]href=['\"]https://wp[.]katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
+            printf 'The login page did not reference the public Katalyst Admin stylesheet URL.\n' >&2
+            exit 1
+          fi
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
@@ -317,6 +340,11 @@ jobs:
             https://wp.katalyst.tech/work/ \
             --output "$RUNNER_TEMP/work.html"
           grep -q 'katalyst-work-archive' "$RUNNER_TEMP/work.html"
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
+            https://wp.katalyst.tech/about/ \
+            --output /dev/null
 
       - name: Roll back failed release
         if: ${{ failure() && steps.deploy.outcome != 'skipped' }}

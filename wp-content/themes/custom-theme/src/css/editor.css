@@ -7,7 +7,13 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.editor-styles-wrapper .wp-block {
+.editor-styles-wrapper
+  .wp-block:not(
+    .katalyst-about-section,
+    .katalyst-about-section .wp-block,
+    .katalyst-page-section,
+    .katalyst-page-section .wp-block
+  ) {
   max-width: 48rem;
 }
 
@@ -21,4 +27,29 @@
 
 .editor-styles-wrapper .katalyst-gravity-cta {
   min-height: 48rem;
+}
+
+/* Core/image sets inline auto height; keep the protected hero crop in the canvas. */
+.editor-styles-wrapper .katalyst-page-hero__media img {
+  height: 100% !important;
+  object-fit: cover;
+}
+
+.editor-styles-wrapper .katalyst-live-block__notice {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  color: var(--k-text);
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.editor-styles-wrapper .katalyst-live-block__notice p {
+  margin-block: 0.5rem;
+}
+
+.editor-styles-wrapper .katalyst-live-block [data-reveal] {
+  opacity: 1;
+  transform: none;
 }

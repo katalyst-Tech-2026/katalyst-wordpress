@@ -5,7 +5,7 @@
  * @package CustomTheme
  */
 
-$posts = new WP_Query(
+$insights_query = new WP_Query(
 	array(
 		'post_type'           => 'post',
 		'post_status'         => 'publish',
@@ -15,10 +15,10 @@ $posts = new WP_Query(
 );
 ?>
 <div class="katalyst-insight-grid">
-	<?php if ( $posts->have_posts() ) : ?>
+	<?php if ( $insights_query->have_posts() ) : ?>
 		<?php
-		while ( $posts->have_posts() ) :
-			$posts->the_post();
+		while ( $insights_query->have_posts() ) :
+			$insights_query->the_post();
 			$categories = get_the_category();
 			?>
 			<article <?php post_class( 'katalyst-insight-card' ); ?> data-reveal>
