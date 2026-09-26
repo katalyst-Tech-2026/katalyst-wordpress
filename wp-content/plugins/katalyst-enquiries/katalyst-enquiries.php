@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Katalyst Enquiries
  * Description: Stores project enquiries and code-protected client project pages in WordPress for Katalyst Technologies.
- * Version: 0.4.1
+ * Version: 0.5.0
  * Requires at least: 7.1
  * Requires PHP: 8.3
  * Author: Katalyst Technologies
@@ -19,11 +19,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KATALYST_ENQUIRIES_VERSION', '0.4.1' );
+define( 'KATALYST_ENQUIRIES_VERSION', '0.5.0' );
 define( 'KATALYST_ENQUIRIES_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-enquiry-post-type.php';
 require_once __DIR__ . '/includes/class-enquiry-form.php';
+require_once __DIR__ . '/includes/class-enquiry-notification.php';
 require_once __DIR__ . '/includes/class-client-document-store.php';
 require_once __DIR__ . '/includes/class-client-post-type.php';
 require_once __DIR__ . '/includes/class-client-portal.php';

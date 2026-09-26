@@ -20,6 +20,7 @@ final class Plugin {
 	public function register(): void {
 		( new Enquiry_Post_Type() )->register();
 		( new Enquiry_Form() )->register();
+		( new Enquiry_Notification() )->register();
 		( new Client_Post_Type() )->register();
 		( new Client_Portal() )->register();
 		( new Enquiry_Privacy() )->register();

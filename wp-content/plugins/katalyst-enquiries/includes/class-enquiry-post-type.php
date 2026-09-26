@@ -23,6 +23,9 @@ final class Enquiry_Post_Type {
 	public const META_CONSENT    = '_katalyst_enquiry_consent';
 	public const META_SOURCE     = '_katalyst_enquiry_source';
 	public const META_REQUEST_ID = '_katalyst_enquiry_request_id';
+	public const META_NOTIFICATION_STATUS     = '_katalyst_enquiry_notification_status';
+	public const META_NOTIFICATION_ERROR      = '_katalyst_enquiry_notification_error';
+	public const META_NOTIFICATION_UPDATED_AT = '_katalyst_enquiry_notification_updated_at';
 
 	private const CAPABILITIES = array(
 		'edit_katalyst_enquiry',
@@ -45,7 +48,7 @@ final class Enquiry_Post_Type {
 	public function register(): void {
 		add_action( 'init', array( self::class, 'register_type' ) );
 		add_action( 'add_meta_boxes_' . self::TYPE, array( $this, 'add_details_meta_box' ) );
-		add_action( 'admin_notices', array( $this, 'render_email_disabled_notice' ) );
+		add_action( 'admin_notices', array( $this, 'render_email_notice' ) );
 		add_filter( 'manage_' . self::TYPE . '_posts_columns', array( $this, 'filter_columns' ) );
 		add_action( 'manage_' . self::TYPE . '_posts_custom_column', array( $this, 'render_column' ), 10, 2 );
 		add_filter( 'post_row_actions', array( $this, 'filter_row_actions' ), 10, 2 );
@@ -137,6 +140,7 @@ final class Enquiry_Post_Type {
 			__( 'Source page', 'katalyst-enquiries' ) => get_post_meta( $post->ID, self::META_SOURCE, true ),
 			__( 'Reference', 'katalyst-enquiries' )  => get_post_meta( $post->ID, self::META_REQUEST_ID, true ),
 			__( 'Received', 'katalyst-enquiries' )   => get_post_time( 'Y-m-d H:i:s T', false, $post ),
+			__( 'Email notification', 'katalyst-enquiries' ) => $this->notification_summary( $post->ID ),
 		);
 		?>
 		<table class="widefat striped">
@@ -230,28 +234,75 @@ final class Enquiry_Post_Type {
 	}
 
 	/**
-	 * Explain that notification delivery is intentionally disabled.
+	 * Explain the current notification and mail-transport state.
 	 */
-	public function render_email_disabled_notice(): void {
+	public function render_email_notice(): void {
 		$screen = get_current_screen();
 
 		if ( ! $screen || self::TYPE !== $screen->post_type ) {
 			return;
 		}
 
-		$recipient = (string) get_option( Plugin::RECIPIENT_OPTION, '' );
+		$recipient        = (string) get_option( Plugin::RECIPIENT_OPTION, '' );
+		$enabled          = '1' === (string) get_option( Plugin::EMAIL_OPTION, '0' );
+		$post_smtp_active = in_array(
+			'post-smtp/postman-smtp.php',
+			(array) get_option( 'active_plugins', array() ),
+			true
+		);
+		$settings_url     = admin_url(
+			'edit.php?post_type=' . self::TYPE . '&page=katalyst-enquiries-email'
+		);
 		?>
-		<div class="notice notice-info">
+		<div class="notice <?php echo $enabled && $post_smtp_active ? 'notice-success' : 'notice-info'; ?>">
 			<p>
-				<?php
-				printf(
-					/* translators: %s: future notification recipient. */
-					esc_html__( 'Email delivery is not configured yet. Enquiries are stored here only; the future notification recipient is %s.', 'katalyst-enquiries' ),
-					esc_html( $recipient )
-				);
-				?>
+				<?php if ( $enabled && $post_smtp_active ) : ?>
+					<?php
+					printf(
+						/* translators: %s: Notification recipient. */
+						esc_html__( 'Email notifications are enabled through Post SMTP and will be sent to %s.', 'katalyst-enquiries' ),
+						esc_html( $recipient )
+					);
+					?>
+				<?php elseif ( $post_smtp_active ) : ?>
+					<?php esc_html_e( 'Post SMTP is active, but enquiry notifications remain disabled until delivery is configured and tested.', 'katalyst-enquiries' ); ?>
+				<?php else : ?>
+					<?php esc_html_e( 'Enquiries are stored here only. Install and configure Post SMTP before enabling email notifications.', 'katalyst-enquiries' ); ?>
+				<?php endif; ?>
+				<a href="<?php echo esc_url( $settings_url ); ?>">
+					<?php esc_html_e( 'Email settings', 'katalyst-enquiries' ); ?>
+				</a>
 			</p>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Return a human-readable notification status for one enquiry.
+	 */
+	private function notification_summary( int $post_id ): string {
+		$status = (string) get_post_meta(
+			$post_id,
+			self::META_NOTIFICATION_STATUS,
+			true
+		);
+		$error  = (string) get_post_meta(
+			$post_id,
+			self::META_NOTIFICATION_ERROR,
+			true
+		);
+
+		$labels = array(
+			'accepted' => __( 'Accepted by mail transport', 'katalyst-enquiries' ),
+			'failed'   => __( 'Failed', 'katalyst-enquiries' ),
+			'disabled' => __( 'Not sent — notifications disabled', 'katalyst-enquiries' ),
+		);
+		$summary = $labels[ $status ] ?? __( 'Not attempted', 'katalyst-enquiries' );
+
+		if ( 'failed' === $status && '' !== $error ) {
+			$summary .= ': ' . $error;
+		}
+
+		return $summary;
 	}
 }

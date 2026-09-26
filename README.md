@@ -222,6 +222,27 @@ submits the final enquiry. The resulting brief remains editable, and the
 existing enquiry consent, Turnstile, deduplication, private storage, export,
 and erasure behaviour is reused rather than duplicated.
 
+### Enquiry email delivery
+
+The `katalyst-enquiries` plugin stores every submission before attempting an
+email notification. Post SMTP is the separately installed transport and log
+viewer; it is intentionally not vendored into this repository.
+
+Install it locally with:
+
+```bash
+docker compose --profile tools run --rm wpcli plugin install post-smtp --activate
+```
+
+Configure Mailtrap Email Sandbox under **Post SMTP**, send its test email, then
+open **Enquiries → Email settings** to choose the recipient and enable enquiry
+notifications. Keep notifications disabled until the Post SMTP test succeeds.
+The visitor address is used only as `Reply-To`; the authenticated sender must be
+the mailbox or domain configured in the mail provider.
+
+Production can later switch the Post SMTP transport from Mailtrap Sandbox to
+Mailtrap Email Sending or Hostinger SMTP without changing the enquiry form.
+
 ### Private client project pages
 
 The `katalyst-enquiries` plugin also provides a minimum client area without
