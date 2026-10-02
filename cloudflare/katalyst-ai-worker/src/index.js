@@ -3,6 +3,10 @@ const MAX_BODY_BYTES = 48_000;
 const DEFAULT_MAX_OUTPUT_TOKENS = 2_200;
 const MIN_OUTPUT_TOKENS = 256;
 const MAX_OUTPUT_TOKENS = 4_096;
+const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
+const DOCUMENT_ROUTE = /^\/v1\/documents\/([1-9][0-9]{0,18})$/;
+const SITE_PATTERN = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::[0-9]{1,5})?$/;
+const OPTION_KEY_PATTERN = /^[a-z0-9_-]{1,60}$/;
 
 const ACTIONS = Object.freeze({
   draft: {
@@ -404,8 +408,404 @@ async function parseBody(request) {
   }
 }
 
+function siteFromRequest(request) {
+  const site = (request.headers.get("x-katalyst-site") || "").toLowerCase();
+
+  if (!SITE_PATTERN.test(site)) {
+    throw new RequestError("A valid x-katalyst-site header is required.");
+  }
+
+  return site;
+}
+
+function validateFilename(value) {
+  const filename = requiredString(value ?? "", "filename", 255);
+
+  if (
+    !filename.toLowerCase().endsWith(".pdf") ||
+    /[\\/\u0000-\u001f\u007f]/.test(filename)
+  ) {
+    throw new RequestError("filename must be a plain .pdf file name.");
+  }
+
+  return filename;
+}
+
+function optionKey(value, field) {
+  if (typeof value !== "string" || !OPTION_KEY_PATTERN.test(value)) {
+    throw new RequestError(`${field} is invalid.`);
+  }
+
+  return value;
+}
+
+function validateEnquiryEvent(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new RequestError("The request body must be a JSON object.");
+  }
+
+  if (!Number.isSafeInteger(value.enquiryId) || value.enquiryId <= 0) {
+    throw new RequestError("enquiryId must be a positive integer.");
+  }
+
+  const sourcePath = requiredString(value.sourcePath ?? "/", "sourcePath", 500);
+
+  if (!sourcePath.startsWith("/")) {
+    throw new RequestError("sourcePath must be a site-relative path.");
+  }
+
+  return {
+    enquiryId: value.enquiryId,
+    service: optionKey(value.service, "service"),
+    budget: optionKey(value.budget, "budget"),
+    timeline: optionKey(value.timeline, "timeline"),
+    sourcePath,
+  };
+}
+
+function documentRecord(row) {
+  return {
+    filename: row.filename,
+    mimeType: row.mime_type,
+    fileSize: row.file_size,
+    sha256: row.sha256,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+async function sha256Hex(buffer) {
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function findDocument(env, site, clientId) {
+  return env.DB.prepare(
+    "SELECT object_key, filename, mime_type, file_size, sha256, created_at, updated_at FROM client_documents WHERE site = ?1 AND client_id = ?2",
+  )
+    .bind(site, clientId)
+    .first();
+}
+
+async function storeDocument(request, env, site, clientId) {
+  const filename = validateFilename(
+    new URL(request.url).searchParams.get("filename"),
+  );
+  const contentType = (request.headers.get("content-type") || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+
+  if (contentType !== "application/pdf") {
+    return jsonResponse({ error: "Content-Type must be application/pdf." }, 415);
+  }
+
+  const declaredLength = Number.parseInt(
+    request.headers.get("content-length") || "0",
+    10,
+  );
+
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_DOCUMENT_BYTES) {
+    return jsonResponse({ error: "The PDF is too large." }, 413);
+  }
+
+  const body = await request.arrayBuffer();
+
+  if (body.byteLength > MAX_DOCUMENT_BYTES) {
+    return jsonResponse({ error: "The PDF is too large." }, 413);
+  }
+
+  const signature = new TextDecoder().decode(body.slice(0, 5));
+
+  if (body.byteLength === 0 || signature !== "%PDF-") {
+    return jsonResponse({ error: "The body is not a valid PDF." }, 422);
+  }
+
+  const existing = await findDocument(env, site, clientId);
+  const now = new Date().toISOString();
+  const sha256 = await sha256Hex(body);
+  const objectKey = `client-documents/${site}/${clientId}/${crypto.randomUUID()}.pdf`;
+
+  await env.DOCUMENTS.put(objectKey, body, {
+    httpMetadata: { contentType: "application/pdf" },
+    sha256,
+  });
+
+  const record = {
+    filename,
+    mime_type: "application/pdf",
+    file_size: body.byteLength,
+    sha256,
+    created_at: existing?.created_at || now,
+    updated_at: now,
+  };
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO client_documents
+        (site, client_id, object_key, filename, mime_type, file_size, sha256, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+       ON CONFLICT (site, client_id) DO UPDATE SET
+        object_key = excluded.object_key,
+        filename = excluded.filename,
+        mime_type = excluded.mime_type,
+        file_size = excluded.file_size,
+        sha256 = excluded.sha256,
+        updated_at = excluded.updated_at`,
+    )
+      .bind(
+        site,
+        clientId,
+        objectKey,
+        record.filename,
+        record.mime_type,
+        record.file_size,
+        record.sha256,
+        record.created_at,
+        record.updated_at,
+      )
+      .run();
+  } catch (error) {
+    await env.DOCUMENTS.delete(objectKey);
+    throw error;
+  }
+
+  if (existing?.object_key && existing.object_key !== objectKey) {
+    await env.DOCUMENTS.delete(existing.object_key);
+  }
+
+  return jsonResponse({ document: documentRecord(record) }, existing ? 200 : 201);
+}
+
+async function readDocument(env, site, clientId, headOnly) {
+  const row = await findDocument(env, site, clientId);
+
+  if (!row) {
+    return jsonResponse({ error: "Document not found." }, 404);
+  }
+
+  const object = headOnly
+    ? await env.DOCUMENTS.head(row.object_key)
+    : await env.DOCUMENTS.get(row.object_key);
+
+  if (!object) {
+    return jsonResponse({ error: "Document not found." }, 404);
+  }
+
+  return new Response(headOnly ? null : object.body, {
+    headers: {
+      "cache-control": "no-store",
+      "content-type": "application/pdf",
+      "content-length": String(object.size),
+      "x-content-type-options": "nosniff",
+      "x-katalyst-document": encodeURIComponent(
+        JSON.stringify(documentRecord(row)),
+      ),
+    },
+  });
+}
+
+async function deleteDocument(env, site, clientId) {
+  const row = await findDocument(env, site, clientId);
+
+  if (!row) {
+    return jsonResponse({ deleted: false });
+  }
+
+  await env.DOCUMENTS.delete(row.object_key);
+  await env.DB.prepare(
+    "DELETE FROM client_documents WHERE site = ?1 AND client_id = ?2",
+  )
+    .bind(site, clientId)
+    .run();
+
+  return jsonResponse({ deleted: true });
+}
+
+async function handleDocument(request, env, clientId) {
+  if (!env.DB || !env.DOCUMENTS) {
+    return jsonResponse({ error: "Document storage is unavailable." }, 503);
+  }
+
+  const site = siteFromRequest(request);
+
+  switch (request.method) {
+    case "PUT":
+      return storeDocument(request, env, site, clientId);
+    case "GET":
+    case "HEAD":
+      return readDocument(env, site, clientId, request.method === "HEAD");
+    case "DELETE":
+      return deleteDocument(env, site, clientId);
+    default:
+      return jsonResponse({ error: "Method not allowed." }, 405, {
+        allow: "GET, HEAD, PUT, DELETE",
+      });
+  }
+}
+
+async function handleEnquiryEvent(request, env) {
+  if (!env.DB) {
+    return jsonResponse({ error: "Event storage is unavailable." }, 503);
+  }
+
+  const site = siteFromRequest(request);
+  const event = validateEnquiryEvent(await parseBody(request));
+
+  await env.DB.prepare(
+    `INSERT INTO enquiry_events
+      (site, enquiry_id, service, budget, timeline, source_path, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+  )
+    .bind(
+      site,
+      event.enquiryId,
+      event.service,
+      event.budget,
+      event.timeline,
+      event.sourcePath,
+      new Date().toISOString(),
+    )
+    .run();
+
+  return jsonResponse({ recorded: true }, 201);
+}
+
+function recordAiUsage(env, ctx, entry) {
+  if (!env.DB) {
+    return;
+  }
+
+  const usage = entry.usage || {};
+  const write = env.DB.prepare(
+    `INSERT INTO ai_usage
+      (request_id, action, model, success, duration_ms, prompt_tokens, completion_tokens, total_tokens, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+  )
+    .bind(
+      entry.requestId,
+      entry.action,
+      entry.model,
+      entry.success ? 1 : 0,
+      entry.durationMs,
+      usage.prompt_tokens ?? usage.input_tokens ?? null,
+      usage.completion_tokens ?? usage.output_tokens ?? null,
+      usage.total_tokens ?? null,
+      new Date().toISOString(),
+    )
+    .run()
+    .catch((error) => {
+      console.error(
+        JSON.stringify({
+          event: "ai_usage_log_error",
+          requestId: entry.requestId,
+          message: error instanceof Error ? error.message : "Unknown error",
+        }),
+      );
+    });
+
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(write);
+  }
+}
+
+async function handleAi(request, env, ctx, url) {
+  const isPlanner = url.pathname === "/v1/plan";
+  const body = await parseBody(request);
+  const payload = isPlanner
+    ? validatePlannerPayload(body)
+    : validatePayload(body);
+
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return jsonResponse({ error: "AI binding is unavailable." }, 503);
+  }
+
+  const requestId = crypto.randomUUID();
+  const model = env.AI_MODEL || DEFAULT_MODEL;
+  const action = isPlanner ? "project_plan" : payload.action;
+  const startedAt = Date.now();
+
+  try {
+    const result = await env.AI.run(
+      model,
+      isPlanner
+        ? {
+            messages: buildPlannerMessages(payload),
+            response_format: {
+              type: "json_schema",
+              json_schema: PLAN_RESPONSE_SCHEMA,
+            },
+            max_tokens: Math.min(
+              outputTokenLimit(env.AI_MAX_OUTPUT_TOKENS),
+              1_800,
+            ),
+            temperature: 0.25,
+            top_p: 0.9,
+            stream: false,
+          }
+        : {
+            messages: buildMessages(payload),
+            max_tokens: outputTokenLimit(env.AI_MAX_OUTPUT_TOKENS),
+            temperature: ACTIONS[payload.action].temperature,
+            top_p: 0.9,
+            stream: false,
+          },
+    );
+    const usage = normalizeUsage(result?.usage);
+    const response = {
+      ...(isPlanner
+        ? { plan: normalizePlan(result?.response) }
+        : { html: normalizeHtml(result?.response) }),
+      model,
+      requestId,
+      usage,
+    };
+
+    recordAiUsage(env, ctx, {
+      requestId,
+      action,
+      model,
+      success: true,
+      durationMs: Date.now() - startedAt,
+      usage,
+    });
+
+    return jsonResponse(response);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "workers_ai_error",
+        requestId,
+        action,
+        message: error instanceof Error ? error.message : "Unknown error",
+      }),
+    );
+    recordAiUsage(env, ctx, {
+      requestId,
+      action,
+      model,
+      success: false,
+      durationMs: Date.now() - startedAt,
+      usage: null,
+    });
+
+    return jsonResponse(
+      {
+        error: isPlanner
+          ? "The project planner could not generate a brief."
+          : "The writing assistant could not generate a response.",
+        requestId,
+      },
+      502,
+    );
+  }
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/health") {
@@ -413,14 +813,22 @@ export default {
         status: "ok",
         service: "katalyst-ai",
         model: env.AI_MODEL || DEFAULT_MODEL,
+        storage: {
+          database: Boolean(env.DB),
+          documents: Boolean(env.DOCUMENTS),
+        },
       });
     }
 
-    if (!["/v1/write", "/v1/plan"].includes(url.pathname)) {
+    const documentMatch = url.pathname.match(DOCUMENT_ROUTE);
+    const isAiRoute = ["/v1/write", "/v1/plan"].includes(url.pathname);
+    const isEventRoute = url.pathname === "/v1/events/enquiry";
+
+    if (!documentMatch && !isAiRoute && !isEventRoute) {
       return jsonResponse({ error: "Not found." }, 404);
     }
 
-    if (request.method !== "POST") {
+    if (!documentMatch && request.method !== "POST") {
       return jsonResponse(
         { error: "Method not allowed." },
         405,
@@ -439,86 +847,31 @@ export default {
       return jsonResponse({ error: "Unauthorized." }, 401);
     }
 
-    let payload;
-
     try {
-      const body = await parseBody(request);
-      payload =
-        url.pathname === "/v1/plan"
-          ? validatePlannerPayload(body)
-          : validatePayload(body);
+      if (documentMatch) {
+        return await handleDocument(request, env, Number(documentMatch[1]));
+      }
+
+      if (isEventRoute) {
+        return await handleEnquiryEvent(request, env);
+      }
+
+      return await handleAi(request, env, ctx, url);
     } catch (error) {
       if (error instanceof RequestError) {
         const status = error.message.includes("too large") ? 413 : 422;
         return jsonResponse({ error: error.message }, status);
       }
 
-      return jsonResponse({ error: "The request could not be read." }, 400);
-    }
-
-    if (!env.AI || typeof env.AI.run !== "function") {
-      return jsonResponse({ error: "AI binding is unavailable." }, 503);
-    }
-
-    const requestId = crypto.randomUUID();
-    const model = env.AI_MODEL || DEFAULT_MODEL;
-
-    try {
-      const isPlanner = url.pathname === "/v1/plan";
-      const result = await env.AI.run(
-        model,
-        isPlanner
-          ? {
-              messages: buildPlannerMessages(payload),
-              response_format: {
-                type: "json_schema",
-                json_schema: PLAN_RESPONSE_SCHEMA,
-              },
-              max_tokens: Math.min(
-                outputTokenLimit(env.AI_MAX_OUTPUT_TOKENS),
-                1_800,
-              ),
-              temperature: 0.25,
-              top_p: 0.9,
-              stream: false,
-            }
-          : {
-              messages: buildMessages(payload),
-              max_tokens: outputTokenLimit(env.AI_MAX_OUTPUT_TOKENS),
-              temperature: ACTIONS[payload.action].temperature,
-              top_p: 0.9,
-              stream: false,
-            },
-      );
-
-      return jsonResponse({
-        ...(isPlanner
-          ? { plan: normalizePlan(result?.response) }
-          : { html: normalizeHtml(result?.response) }),
-        model,
-        requestId,
-        usage: normalizeUsage(result?.usage),
-      });
-    } catch (error) {
       console.error(
         JSON.stringify({
-          event: "workers_ai_error",
-          requestId,
-          action: url.pathname === "/v1/plan" ? "project_plan" : payload.action,
+          event: "worker_error",
+          path: url.pathname,
           message: error instanceof Error ? error.message : "Unknown error",
         }),
       );
 
-      return jsonResponse(
-        {
-          error:
-            url.pathname === "/v1/plan"
-              ? "The project planner could not generate a brief."
-              : "The writing assistant could not generate a response.",
-          requestId,
-        },
-        502,
-      );
+      return jsonResponse({ error: "The request could not be completed." }, 500);
     }
   },
 };

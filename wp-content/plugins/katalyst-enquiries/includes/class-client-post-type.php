@@ -531,8 +531,11 @@ final class Client_Post_Type {
 			if ( is_wp_error( $result ) ) {
 				$this->add_error_notice( $post_id, $result->get_error_message() );
 			}
-		} elseif ( $remove_pdf ) {
-			Client_Document_Store::delete( $post_id );
+		} elseif ( $remove_pdf && ! Client_Document_Store::delete( $post_id ) ) {
+			$this->add_error_notice(
+				$post_id,
+				__( 'The PDF could not be removed. Please try again.', 'katalyst-enquiries' )
+			);
 		}
 	}
 

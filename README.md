@@ -35,7 +35,7 @@ docker compose --profile tools run --rm wpcli core install \
 
 docker compose --profile tools run --rm wpcli theme activate custom-theme
 docker compose --profile tools run --rm wpcli plugin activate \
-  katalyst-ai katalyst-enquiries katalyst-projects katalyst-services
+  katalyst-ai katalyst-enquiries katalyst-cloudflare katalyst-projects katalyst-services
 ```
 
 Open <http://localhost:8080>. Local-only administrator details are stored in
@@ -294,10 +294,62 @@ To prepare a client project page:
 Codes are random, revocable, rate-limited on the public form, and stored only as
 one-way fingerprints. A generated code is shown once; resetting it immediately
 invalidates the previous code. PDFs are validated, capped at 15 MB or the
-server's lower upload limit, stored in a private database table rather than the
-public Media Library, and served through short-lived signed preview and
+server's lower upload limit, stored privately (in Cloudflare R2 when
+`katalyst-cloudflare` is active, otherwise a private database table) rather
+than the public Media Library, and served through short-lived signed preview and
 download links. The first version is deliberately read-only and does not
 include accounts, approvals, invoices, or messaging.
+
+### Cloudflare D1 and R2 storage
+
+The `katalyst-cloudflare` plugin moves simple storage jobs to Cloudflare
+through the same authenticated `katalyst-ai` Worker, reusing
+`KATALYST_AI_WORKER_URL` and `KATALYST_AI_WORKER_TOKEN`. WordPress never holds
+Cloudflare API credentials.
+
+| Data | Where it lives |
+| --- | --- |
+| Client project PDFs | R2 bucket `katalyst-media` under `client-documents/<site>/<client-id>/` |
+| PDF records (name, size, SHA-256, dates) | D1 `katalyst_wp_db.client_documents`, cached in the `_katalyst_cloudflare_document` post meta |
+| Enquiry activity (ID, service, budget, timeline, page path) | D1 `enquiry_events`; names, emails and messages stay in WordPress |
+| Workers AI usage (action, model, duration, tokens) | D1 `ai_usage`, written by the Worker; prompts and output are not stored |
+
+Records are namespaced by the WordPress host, so local (`localhost:8080`) and
+production (`wp.katalyst.tech`) data never mix. The `katalyst-media` bucket
+must stay private: do not enable its `r2.dev` URL or attach a public domain.
+
+When the plugin is inactive or the Worker is not configured, client PDFs keep
+using the enquiries plugin's MySQL table. Existing MySQL PDFs remain readable
+until moved:
+
+```bash
+wp katalyst-cloudflare migrate-documents --dry-run
+wp katalyst-cloudflare migrate-documents
+```
+
+**Tools → Katalyst Cloudflare** shows the Worker, D1 and R2 status and how many
+PDFs remain in MySQL. Run the local end-to-end check with:
+
+```bash
+docker compose --profile tools run --rm -T wpcli eval-file scripts/test-cloudflare-storage.php
+```
+
+D1 schema changes live in `cloudflare/katalyst-ai-worker/migrations/`. Apply
+them before deploying the Worker:
+
+```bash
+cd cloudflare/katalyst-ai-worker
+npx wrangler d1 migrations apply katalyst_wp_db --remote
+npm test
+npm run deploy
+```
+
+Query the logs with, for example:
+
+```bash
+npx wrangler d1 execute katalyst_wp_db --remote \
+  --command "SELECT service, COUNT(*) FROM enquiry_events GROUP BY service"
+```
 
 Create optimized, hashed production assets with:
 

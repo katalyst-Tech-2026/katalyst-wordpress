@@ -1,6 +1,9 @@
 <?php
 /**
- * Private database-backed PDF storage for client projects.
+ * Private PDF storage for client projects.
+ *
+ * PDFs are stored in MySQL by default. Another plugin can replace storage
+ * through the katalyst_enquiries_*_document filters.
  *
  * @package KatalystEnquiries
  */
@@ -151,9 +154,25 @@ final class Client_Document_Store {
 			);
 		}
 
+		/**
+		 * Short-circuit local storage with an external document store.
+		 *
+		 * Return true or WP_Error to replace the default MySQL storage.
+		 *
+		 * @param true|WP_Error|null $result    Default null keeps MySQL storage.
+		 * @param int                $client_id Client post ID.
+		 * @param string             $filename  Sanitized PDF file name.
+		 * @param string             $content   Validated PDF bytes.
+		 */
+		$external = apply_filters( 'katalyst_enquiries_pre_store_document', null, $client_id, $safe_filename, $content );
+
+		if ( true === $external || is_wp_error( $external ) ) {
+			return $external;
+		}
+
 		global $wpdb;
 
-		$existing   = self::metadata( $client_id );
+		$existing   = self::local_metadata( $client_id );
 		$now        = current_time( 'mysql', true );
 		$created_at = $existing['created_at'] ?? $now;
 		$result     = $wpdb->replace(
@@ -186,6 +205,33 @@ final class Client_Document_Store {
 	 * @return array{filename: string, mime_type: string, file_size: int, created_at: string, updated_at: string}|null
 	 */
 	public static function metadata( int $client_id ): ?array {
+		/**
+		 * Provide metadata from an external document store.
+		 *
+		 * @param array<string, mixed>|null $metadata  Default null falls back to MySQL.
+		 * @param int                       $client_id Client post ID.
+		 */
+		$external = apply_filters( 'katalyst_enquiries_pre_document_metadata', null, $client_id );
+
+		if ( is_array( $external ) ) {
+			return array(
+				'filename'   => (string) ( $external['filename'] ?? '' ),
+				'mime_type'  => (string) ( $external['mime_type'] ?? 'application/pdf' ),
+				'file_size'  => (int) ( $external['file_size'] ?? 0 ),
+				'created_at' => (string) ( $external['created_at'] ?? '' ),
+				'updated_at' => (string) ( $external['updated_at'] ?? '' ),
+			);
+		}
+
+		return self::local_metadata( $client_id );
+	}
+
+	/**
+	 * Return metadata for a PDF stored in the local MySQL table.
+	 *
+	 * @return array{filename: string, mime_type: string, file_size: int, created_at: string, updated_at: string}|null
+	 */
+	public static function local_metadata( int $client_id ): ?array {
 		global $wpdb;
 
 		$row = $wpdb->get_row(
@@ -215,6 +261,29 @@ final class Client_Document_Store {
 	 * Return the stored PDF body.
 	 */
 	public static function content( int $client_id ): ?string {
+		/**
+		 * Provide PDF bytes from an external document store.
+		 *
+		 * @param string|false|null $content   Default null falls back to MySQL; false means unavailable.
+		 * @param int               $client_id Client post ID.
+		 */
+		$external = apply_filters( 'katalyst_enquiries_pre_document_content', null, $client_id );
+
+		if ( is_string( $external ) ) {
+			return $external;
+		}
+
+		if ( false === $external ) {
+			return null;
+		}
+
+		return self::local_content( $client_id );
+	}
+
+	/**
+	 * Return PDF bytes stored in the local MySQL table.
+	 */
+	public static function local_content( int $client_id ): ?string {
 		global $wpdb;
 
 		$content = $wpdb->get_var(
@@ -233,6 +302,21 @@ final class Client_Document_Store {
 	 * Remove a client's stored PDF.
 	 */
 	public static function delete( int $client_id ): bool {
+		/**
+		 * Remove a client's PDF from an external document store.
+		 *
+		 * @param bool $deleted   Whether external removal succeeded or was not needed.
+		 * @param int  $client_id Client post ID.
+		 */
+		$external_deleted = (bool) apply_filters( 'katalyst_enquiries_delete_document', true, $client_id );
+
+		return self::delete_local( $client_id ) && $external_deleted;
+	}
+
+	/**
+	 * Remove a PDF from the local MySQL table only.
+	 */
+	public static function delete_local( int $client_id ): bool {
 		global $wpdb;
 
 		$result = $wpdb->delete(
@@ -242,6 +326,20 @@ final class Client_Document_Store {
 		);
 
 		return false !== $result;
+	}
+
+	/**
+	 * Return client IDs that still have a PDF in the local MySQL table.
+	 *
+	 * @return array<int, int>
+	 */
+	public static function local_client_ids(): array {
+		global $wpdb;
+
+		return array_map(
+			'intval',
+			$wpdb->get_col( 'SELECT client_id FROM ' . self::table_name() . ' ORDER BY client_id ASC' )
+		);
 	}
 
 	/**

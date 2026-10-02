@@ -57,6 +57,7 @@ services:
       - ./wp-content/plugins/katalyst-projects:/var/www/html/wp-content/plugins/katalyst-projects
       - ./wp-content/plugins/katalyst-services:/var/www/html/wp-content/plugins/katalyst-services
       - ./wp-content/plugins/katalyst-ai:/var/www/html/wp-content/plugins/katalyst-ai
+      - ./wp-content/plugins/katalyst-cloudflare:/var/www/html/wp-content/plugins/katalyst-cloudflare
       - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./scripts:/var/www/html/scripts:ro
       - wordpress_uploads:/var/www/html/wp-content/uploads
@@ -96,6 +97,7 @@ services:
       - ./wp-content/plugins/katalyst-projects:/var/www/html/wp-content/plugins/katalyst-projects
       - ./wp-content/plugins/katalyst-services:/var/www/html/wp-content/plugins/katalyst-services
       - ./wp-content/plugins/katalyst-ai:/var/www/html/wp-content/plugins/katalyst-ai
+      - ./wp-content/plugins/katalyst-cloudflare:/var/www/html/wp-content/plugins/katalyst-cloudflare
       - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./scripts:/var/www/html/scripts:ro
       - wordpress_uploads:/var/www/html/wp-content/uploads
