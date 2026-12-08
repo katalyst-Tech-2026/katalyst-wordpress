@@ -82,6 +82,7 @@ $home_id     = katalyst_seed_page( 'Home', 'home', $home_content );
 $services_id = katalyst_seed_page( 'Services', 'services', $services_content );
 $work_id     = katalyst_seed_page( 'Works', 'work', $work_content );
 $about_id    = katalyst_seed_page( 'About', 'about' );
+$team_id     = katalyst_seed_page( 'Team', 'team' );
 $insights_id = katalyst_seed_page( 'Insights', 'insights' );
 $planner_id  = katalyst_seed_page( 'Project Planner', 'project-planner', $planner_content );
 $contact_id  = katalyst_seed_page( 'Contact', 'contact', $contact_content );
@@ -112,6 +113,7 @@ foreach (
 		'Home'            => $home_id,
 		'Works'           => $work_id,
 		'About'           => $about_id,
+		'Team'            => $team_id,
 		'Insights'        => $insights_id,
 		'Services'        => $services_id,
 		'Project planner' => $planner_id,
@@ -149,11 +151,12 @@ flush_rewrite_rules();
 
 WP_CLI::success(
 	sprintf(
-		'Seeded Katalyst Technologies locally: Home %d, Services %d, Work %d, About %d, Insights %d, Project Planner %d, Contact %d.',
+		'Seeded Katalyst Technologies locally: Home %d, Services %d, Work %d, About %d, Team %d, Insights %d, Project Planner %d, Contact %d.',
 		$home_id,
 		$services_id,
 		$work_id,
 		$about_id,
+		$team_id,
 		$insights_id,
 		$planner_id,
 		$contact_id

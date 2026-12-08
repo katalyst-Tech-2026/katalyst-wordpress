@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-foreach ( array( 'services', 'projects', 'enquiries', 'cloudflare' ) as $feature ) {
+foreach ( array( 'services', 'projects', 'enquiries', 'cloudflare', 'team' ) as $feature ) {
 	require_once __DIR__ . '/' . $feature . '/bootstrap.php';
 }
 

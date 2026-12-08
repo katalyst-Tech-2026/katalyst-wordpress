@@ -19,6 +19,7 @@ function custom_theme_editable_pages(): array {
 		'services' => array( 'sections' => 6, 'supplementary_index' => 4, 'template' => 'page-services.php' ),
 		'work'     => array( 'sections' => 3, 'supplementary_index' => 2, 'template' => 'page-work.php' ),
 		'contact'  => array( 'sections' => 3, 'supplementary_index' => 3, 'template' => 'page-contact.php' ),
+		'team'     => array( 'sections' => 4, 'supplementary_index' => 3, 'template' => 'page-team.php' ),
 	);
 }
 
@@ -46,6 +47,7 @@ function custom_theme_page_block_content( string $slug, string $existing_content
 		if (
 			custom_theme_block_has_class( $block, 'katalyst-page-section' )
 			|| custom_theme_block_has_class( $block, 'katalyst-about-section' )
+			|| custom_theme_block_has_class( $block, 'katalyst-team-section' )
 		) {
 			return $existing_content;
 		}

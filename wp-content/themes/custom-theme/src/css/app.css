@@ -1802,9 +1802,90 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   font-size: 1.5rem;
 }
 
-.katalyst-contact-section {
-  padding-top: 0;
+/* ── Team page ─────────────────────────────────────────────────────────── */
+
+.katalyst-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--k-line);
+  border: 1px solid var(--k-line);
+  margin-top: clamp(3rem, 6vw, 5rem);
 }
+
+.katalyst-team-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--k-base);
+}
+
+.katalyst-team-card__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 2rem;
+  background: var(--k-feature-bg);
+  border-radius: 50%;
+  color: var(--k-accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+html[data-theme="dark"] .katalyst-team-card__avatar {
+  background: var(--k-card);
+  color: var(--k-highlight);
+}
+
+.katalyst-team-card .katalyst-section-marker {
+  margin-bottom: 1rem;
+}
+
+.katalyst-team-card h3 {
+  margin: 0 0 0.35rem;
+  color: var(--k-text);
+  font-size: clamp(1.4rem, 2.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.katalyst-team-card__role {
+  margin: 0 0 1.25rem;
+  color: var(--k-accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"] .katalyst-team-card__role {
+  color: var(--k-highlight);
+}
+
+.katalyst-team-card>p:not(.katalyst-team-card__role):not(.katalyst-section-marker) {
+  flex: 1;
+  margin: 0 0 1.5rem;
+}
+
+.katalyst-team-card .katalyst-tag-list {
+  margin-top: auto;
+}
+
+@media (width < 48rem) {
+  .katalyst-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── End team page ──────────────────────────────────────────────────────── */
+
+.katalyst-contact-section {}
 
 .katalyst-contact-section #project-enquiry {
   max-width: none;
