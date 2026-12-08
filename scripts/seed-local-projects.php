@@ -20,7 +20,7 @@ if (
 	|| ! taxonomy_exists( 'project_category' )
 	|| ! taxonomy_exists( 'project_tag' )
 ) {
-	WP_CLI::error( 'Activate the Katalyst Projects plugin before seeding projects.' );
+	WP_CLI::error( 'Activate the Katalyst theme before seeding projects.' );
 }
 
 $projects = array(

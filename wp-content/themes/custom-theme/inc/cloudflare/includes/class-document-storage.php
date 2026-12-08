@@ -21,7 +21,7 @@ final class Document_Storage {
 	public function __construct( private readonly Worker_Client $client ) {}
 
 	/**
-	 * Replace the enquiries plugin's MySQL document storage when configured.
+	 * Replace the enquiry module's MySQL document storage when configured.
 	 */
 	public function register(): void {
 		add_filter( 'katalyst_enquiries_pre_store_document', array( $this, 'store' ), 10, 4 );

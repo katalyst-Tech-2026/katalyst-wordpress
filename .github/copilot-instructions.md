@@ -26,8 +26,11 @@ credentials into project files.
 
 GitHub Actions stores the production host, user, private deployment key, and
 verified SSH host keys as repository secrets. Never copy those secret values
-into tracked files. Production releases are theme-only and switch atomically
-through `/var/www/wp.katalyst.tech-deploy/current`.
+into tracked files. Production deploys the theme (including services, projects,
+enquiries and Cloudflare modules), the separate Katalyst AI plugin and Katalyst
+Admin MU plugin. Each component switches to a versioned release; the theme uses
+`/var/www/wp.katalyst.tech-deploy/current`. The MU plugin's compatibility bridge
+must deploy before the theme to prevent legacy feature plugins loading twice.
 
 The server runs Ubuntu 24.04 LTS, Nginx, PHP 8.3 FPM, MariaDB, UFW, Fail2ban,
 unattended security updates, and Certbot automatic TLS renewal. WordPress is

@@ -9,7 +9,11 @@ export default defineConfig(({ command }) => ({
     port: 5173,
     strictPort: true,
     cors: {
-      origin: "http://localhost:8080",
+      origin: [
+        "http://localhost:8080",
+        "http://katalyst-wordpress.local",
+        "https://katalyst-wordpress.local",
+      ],
     },
   },
   build: {

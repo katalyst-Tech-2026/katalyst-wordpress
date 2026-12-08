@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/inc/features.php';
 require_once __DIR__ . '/inc/reference-site.php';
 require_once __DIR__ . '/inc/live-blocks.php';
 require_once __DIR__ . '/inc/editable-pages.php';

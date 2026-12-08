@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const VERSION = '0.2.0';
 
+require_once __DIR__ . '/katalyst-admin/theme-features-compat.php';
+
 /**
  * Return an asset URL with a file-based cache version.
  * Use the public loader path because __FILE__ resolves into production releases.

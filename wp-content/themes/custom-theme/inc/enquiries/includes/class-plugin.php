@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin orchestration.
+ * Enquiry and client feature initialization.
  *
  * @package KatalystEnquiries
  */
@@ -15,7 +15,7 @@ final class Plugin {
 	public const VERSION_OPTION   = 'katalyst_enquiries_version';
 
 	/**
-	 * Register all plugin hooks.
+	 * Register enquiry and client hooks before WordPress init.
 	 */
 	public function register(): void {
 		( new Enquiry_Post_Type() )->register();
@@ -29,14 +29,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Install or upgrade stored plugin resources.
-	 */
-	public static function activate(): void {
-		self::install();
-	}
-
-	/**
-	 * Apply upgrades when an already-active plugin receives new files.
+	 * Initialize fresh sites and apply upgrades when the theme receives new files.
 	 */
 	public static function maybe_upgrade(): void {
 		$installed_version = (string) get_option( self::VERSION_OPTION, '' );

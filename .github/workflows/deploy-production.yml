@@ -24,22 +24,20 @@ jobs:
     env:
       THEME_DIR: wp-content/themes/custom-theme
       AI_PLUGIN_DIR: wp-content/plugins/katalyst-ai
-      ENQUIRIES_PLUGIN_DIR: wp-content/plugins/katalyst-enquiries
-      CLOUDFLARE_PLUGIN_DIR: wp-content/plugins/katalyst-cloudflare
-      PROJECTS_PLUGIN_DIR: wp-content/plugins/katalyst-projects
-      SERVICES_PLUGIN_DIR: wp-content/plugins/katalyst-services
       ADMIN_MU_PLUGIN_DIR: wp-content/mu-plugins
       DEPLOY_ROOT: /var/www/wp.katalyst.tech-deploy
       AI_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-ai
-      ENQUIRIES_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-enquiries
-      CLOUDFLARE_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-cloudflare
-      PROJECTS_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-projects
-      SERVICES_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-services
       ADMIN_MU_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+
+      - name: Check PHP syntax and theme feature lifecycle
+        run: |
+          set -euo pipefail
+          find wp-content scripts -name '*.php' -print0 | xargs -0 -n1 php -l
+          php scripts/test-theme-features.php
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -70,6 +68,11 @@ jobs:
             --exclude='vite.config.js' \
             "$THEME_DIR/" "$artifact/"
           test -f "$artifact/dist/.vite/manifest.json"
+          test -f "$artifact/inc/features.php"
+          test -f "$artifact/inc/enquiries/assets/client-portal.css"
+          for feature in services projects enquiries cloudflare; do
+            test -f "$artifact/inc/$feature/bootstrap.php"
+          done
 
       - name: Prepare runtime AI plugin
         run: |
@@ -78,38 +81,6 @@ jobs:
           mkdir -p "$artifact"
           rsync -a --delete "$AI_PLUGIN_DIR/" "$artifact/"
           test -f "$artifact/katalyst-ai.php"
-
-      - name: Prepare runtime enquiries plugin
-        run: |
-          set -euo pipefail
-          artifact="$RUNNER_TEMP/katalyst-enquiries"
-          mkdir -p "$artifact"
-          rsync -a --delete "$ENQUIRIES_PLUGIN_DIR/" "$artifact/"
-          test -f "$artifact/katalyst-enquiries.php"
-
-      - name: Prepare runtime Cloudflare plugin
-        run: |
-          set -euo pipefail
-          artifact="$RUNNER_TEMP/katalyst-cloudflare"
-          mkdir -p "$artifact"
-          rsync -a --delete "$CLOUDFLARE_PLUGIN_DIR/" "$artifact/"
-          test -f "$artifact/katalyst-cloudflare.php"
-
-      - name: Prepare runtime projects plugin
-        run: |
-          set -euo pipefail
-          artifact="$RUNNER_TEMP/katalyst-projects"
-          mkdir -p "$artifact"
-          rsync -a --delete "$PROJECTS_PLUGIN_DIR/" "$artifact/"
-          test -f "$artifact/katalyst-projects.php"
-
-      - name: Prepare runtime services plugin
-        run: |
-          set -euo pipefail
-          artifact="$RUNNER_TEMP/katalyst-services"
-          mkdir -p "$artifact"
-          rsync -a --delete "$SERVICES_PLUGIN_DIR/" "$artifact/"
-          test -f "$artifact/katalyst-services.php"
 
       - name: Prepare runtime admin MU plugin
         run: |
@@ -122,6 +93,7 @@ jobs:
           test -f "$artifact/katalyst-admin/admin.css"
           test -f "$artifact/katalyst-admin/admin.js"
           test -f "$artifact/katalyst-admin/login.css"
+          test -f "$artifact/katalyst-admin/theme-features-compat.php"
 
       - name: Configure deployment SSH
         env:
@@ -150,10 +122,6 @@ jobs:
           release="$GITHUB_SHA"
           destination="$DEPLOY_ROOT/releases/$release"
           plugin_destination="$AI_PLUGIN_ROOT/releases/$release"
-          enquiries_destination="$ENQUIRIES_PLUGIN_ROOT/releases/$release"
-          cloudflare_destination="$CLOUDFLARE_PLUGIN_ROOT/releases/$release"
-          projects_destination="$PROJECTS_PLUGIN_ROOT/releases/$release"
-          services_destination="$SERVICES_PLUGIN_ROOT/releases/$release"
           admin_destination="$ADMIN_MU_PLUGIN_ROOT/releases/$release"
           remote="$PRODUCTION_USER@$PRODUCTION_HOST"
           ssh_options=(
@@ -175,30 +143,6 @@ jobs:
           )"
           printf 'previous_plugin=%s\n' "$previous_plugin" >> "$GITHUB_OUTPUT"
           printf 'plugin_switched=false\n' >> "$GITHUB_OUTPUT"
-          previous_enquiries="$(
-            ssh "${ssh_options[@]}" "$remote" \
-              "readlink '$ENQUIRIES_PLUGIN_ROOT/current' 2>/dev/null || true"
-          )"
-          printf 'previous_enquiries=%s\n' "$previous_enquiries" >> "$GITHUB_OUTPUT"
-          printf 'enquiries_switched=false\n' >> "$GITHUB_OUTPUT"
-          previous_cloudflare="$(
-            ssh "${ssh_options[@]}" "$remote" \
-              "readlink '$CLOUDFLARE_PLUGIN_ROOT/current' 2>/dev/null || true"
-          )"
-          printf 'previous_cloudflare=%s\n' "$previous_cloudflare" >> "$GITHUB_OUTPUT"
-          printf 'cloudflare_switched=false\n' >> "$GITHUB_OUTPUT"
-          previous_projects="$(
-            ssh "${ssh_options[@]}" "$remote" \
-              "readlink '$PROJECTS_PLUGIN_ROOT/current' 2>/dev/null || true"
-          )"
-          printf 'previous_projects=%s\n' "$previous_projects" >> "$GITHUB_OUTPUT"
-          printf 'projects_switched=false\n' >> "$GITHUB_OUTPUT"
-          previous_services="$(
-            ssh "${ssh_options[@]}" "$remote" \
-              "readlink '$SERVICES_PLUGIN_ROOT/current' 2>/dev/null || true"
-          )"
-          printf 'previous_services=%s\n' "$previous_services" >> "$GITHUB_OUTPUT"
-          printf 'services_switched=false\n' >> "$GITHUB_OUTPUT"
           previous_admin="$(
             ssh "${ssh_options[@]}" "$remote" \
               "readlink '$ADMIN_MU_PLUGIN_ROOT/current' 2>/dev/null || true"
@@ -207,7 +151,7 @@ jobs:
           printf 'admin_switched=false\n' >> "$GITHUB_OUTPUT"
 
           ssh "${ssh_options[@]}" "$remote" \
-            "set -eu; umask 022; mkdir -p '$destination' '$plugin_destination' '$enquiries_destination' '$cloudflare_destination' '$projects_destination' '$services_destination' '$admin_destination'"
+            "set -eu; umask 022; mkdir -p '$destination' '$plugin_destination' '$admin_destination'"
           rsync -az --delete \
             --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
             -e "ssh ${ssh_options[*]}" \
@@ -221,60 +165,19 @@ jobs:
           rsync -az --delete \
             --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
             -e "ssh ${ssh_options[*]}" \
-            "$RUNNER_TEMP/katalyst-enquiries/" \
-            "$remote:$enquiries_destination/"
-          rsync -az --delete \
-            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-            -e "ssh ${ssh_options[*]}" \
-            "$RUNNER_TEMP/katalyst-cloudflare/" \
-            "$remote:$cloudflare_destination/"
-          rsync -az --delete \
-            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-            -e "ssh ${ssh_options[*]}" \
-            "$RUNNER_TEMP/katalyst-projects/" \
-            "$remote:$projects_destination/"
-          rsync -az --delete \
-            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-            -e "ssh ${ssh_options[*]}" \
-            "$RUNNER_TEMP/katalyst-services/" \
-            "$remote:$services_destination/"
-          rsync -az --delete \
-            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
-            -e "ssh ${ssh_options[*]}" \
             "$RUNNER_TEMP/katalyst-admin/" \
             "$remote:$admin_destination/"
           ssh "${ssh_options[@]}" "$remote" \
             "set -eu; test -f '$destination/dist/.vite/manifest.json'; \
+            test -f '$destination/inc/features.php'; \
+            test -f '$admin_destination/katalyst-admin/theme-features-compat.php'; \
             test -f '$plugin_destination/katalyst-ai.php'; \
-            test -f '$enquiries_destination/katalyst-enquiries.php'; \
-            test -f '$cloudflare_destination/katalyst-cloudflare.php'; \
-            test -f '$projects_destination/katalyst-projects.php'; \
-            test -f '$services_destination/katalyst-services.php'; \
             test -f '$admin_destination/katalyst-admin.php'; \
             test -f '$admin_destination/katalyst-admin/admin.js'"
           ssh "${ssh_options[@]}" "$remote" \
             "set -eu; ln -sfn 'releases/$release' '$ADMIN_MU_PLUGIN_ROOT/current.next'; \
             mv -Tf '$ADMIN_MU_PLUGIN_ROOT/current.next' '$ADMIN_MU_PLUGIN_ROOT/current'"
           printf 'admin_switched=true\n' >> "$GITHUB_OUTPUT"
-          ssh "${ssh_options[@]}" "$remote" \
-            "set -eu; ln -sfn 'releases/$release' '$SERVICES_PLUGIN_ROOT/current.next'; \
-            mv -Tf '$SERVICES_PLUGIN_ROOT/current.next' '$SERVICES_PLUGIN_ROOT/current'"
-          printf 'services_switched=true\n' >> "$GITHUB_OUTPUT"
-          ssh "${ssh_options[@]}" "$remote" \
-            "set -eu; \
-            ln -sfn 'releases/$release' '$PROJECTS_PLUGIN_ROOT/current.next'; \
-            mv -Tf '$PROJECTS_PLUGIN_ROOT/current.next' '$PROJECTS_PLUGIN_ROOT/current'"
-          printf 'projects_switched=true\n' >> "$GITHUB_OUTPUT"
-          ssh "${ssh_options[@]}" "$remote" \
-            "set -eu; \
-            ln -sfn 'releases/$release' '$ENQUIRIES_PLUGIN_ROOT/current.next'; \
-            mv -Tf '$ENQUIRIES_PLUGIN_ROOT/current.next' '$ENQUIRIES_PLUGIN_ROOT/current'"
-          printf 'enquiries_switched=true\n' >> "$GITHUB_OUTPUT"
-          ssh "${ssh_options[@]}" "$remote" \
-            "set -eu; \
-            ln -sfn 'releases/$release' '$CLOUDFLARE_PLUGIN_ROOT/current.next'; \
-            mv -Tf '$CLOUDFLARE_PLUGIN_ROOT/current.next' '$CLOUDFLARE_PLUGIN_ROOT/current'"
-          printf 'cloudflare_switched=true\n' >> "$GITHUB_OUTPUT"
           ssh "${ssh_options[@]}" "$remote" \
             "set -eu; \
             ln -sfn 'releases/$release' '$AI_PLUGIN_ROOT/current.next'; \
@@ -353,6 +256,20 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
+            https://wp.katalyst.tech/client/ \
+            --output "$RUNNER_TEMP/client.html"
+          grep -q 'katalyst-client-portal' "$RUNNER_TEMP/client.html"
+          grep -q '/wp-content/themes/custom-theme/inc/enquiries/assets/client-portal.css' "$RUNNER_TEMP/client.html"
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
+            "https://wp.katalyst.tech/wp-content/themes/custom-theme/inc/enquiries/assets/client-portal.css?release=$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/client-portal.css"
+          test "$(sha256sum "$RUNNER_TEMP/custom-theme/inc/enquiries/assets/client-portal.css" | cut -d' ' -f1)" = \
+            "$(sha256sum "$RUNNER_TEMP/client-portal.css" | cut -d' ' -f1)"
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            --max-time 30 \
             https://wp.katalyst.tech/ \
             --output "$RUNNER_TEMP/home.html"
           grep -q 'katalyst-reference-hero' "$RUNNER_TEMP/home.html"
@@ -379,17 +296,9 @@ jobs:
         env:
           PREVIOUS_RELEASE: ${{ steps.deploy.outputs.previous }}
           PREVIOUS_PLUGIN_RELEASE: ${{ steps.deploy.outputs.previous_plugin }}
-          PREVIOUS_ENQUIRIES_RELEASE: ${{ steps.deploy.outputs.previous_enquiries }}
-          PREVIOUS_CLOUDFLARE_RELEASE: ${{ steps.deploy.outputs.previous_cloudflare }}
-          PREVIOUS_PROJECTS_RELEASE: ${{ steps.deploy.outputs.previous_projects }}
-          PREVIOUS_SERVICES_RELEASE: ${{ steps.deploy.outputs.previous_services }}
           PREVIOUS_ADMIN_RELEASE: ${{ steps.deploy.outputs.previous_admin }}
           THEME_SWITCHED: ${{ steps.deploy.outputs.theme_switched }}
           PLUGIN_SWITCHED: ${{ steps.deploy.outputs.plugin_switched }}
-          ENQUIRIES_SWITCHED: ${{ steps.deploy.outputs.enquiries_switched }}
-          CLOUDFLARE_SWITCHED: ${{ steps.deploy.outputs.cloudflare_switched }}
-          PROJECTS_SWITCHED: ${{ steps.deploy.outputs.projects_switched }}
-          SERVICES_SWITCHED: ${{ steps.deploy.outputs.services_switched }}
           ADMIN_SWITCHED: ${{ steps.deploy.outputs.admin_switched }}
           PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
           PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
@@ -427,62 +336,6 @@ jobs:
                 "if test -L '$AI_PLUGIN_ROOT/current'; then unlink '$AI_PLUGIN_ROOT/current'; fi"
             else
               printf 'Refusing unsafe plugin rollback target: %s\n' "$PREVIOUS_PLUGIN_RELEASE" >&2
-              exit 1
-            fi
-          fi
-
-          if [[ "$CLOUDFLARE_SWITCHED" == "true" ]]; then
-            if [[ "$PREVIOUS_CLOUDFLARE_RELEASE" =~ ^releases/[A-Za-z0-9._-]+$ ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "set -eu; ln -sfn '$PREVIOUS_CLOUDFLARE_RELEASE' '$CLOUDFLARE_PLUGIN_ROOT/current.rollback'; \
-                mv -Tf '$CLOUDFLARE_PLUGIN_ROOT/current.rollback' '$CLOUDFLARE_PLUGIN_ROOT/current'"
-            elif [[ -z "$PREVIOUS_CLOUDFLARE_RELEASE" ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "if test -L '$CLOUDFLARE_PLUGIN_ROOT/current'; then unlink '$CLOUDFLARE_PLUGIN_ROOT/current'; fi"
-            else
-              printf 'Refusing unsafe Cloudflare plugin rollback target: %s\n' "$PREVIOUS_CLOUDFLARE_RELEASE" >&2
-              exit 1
-            fi
-          fi
-
-          if [[ "$ENQUIRIES_SWITCHED" == "true" ]]; then
-            if [[ "$PREVIOUS_ENQUIRIES_RELEASE" =~ ^releases/[A-Za-z0-9._-]+$ ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "set -eu; ln -sfn '$PREVIOUS_ENQUIRIES_RELEASE' '$ENQUIRIES_PLUGIN_ROOT/current.rollback'; \
-                mv -Tf '$ENQUIRIES_PLUGIN_ROOT/current.rollback' '$ENQUIRIES_PLUGIN_ROOT/current'"
-            elif [[ -z "$PREVIOUS_ENQUIRIES_RELEASE" ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "if test -L '$ENQUIRIES_PLUGIN_ROOT/current'; then unlink '$ENQUIRIES_PLUGIN_ROOT/current'; fi"
-            else
-              printf 'Refusing unsafe enquiries rollback target: %s\n' "$PREVIOUS_ENQUIRIES_RELEASE" >&2
-              exit 1
-            fi
-          fi
-
-          if [[ "$PROJECTS_SWITCHED" == "true" ]]; then
-            if [[ "$PREVIOUS_PROJECTS_RELEASE" =~ ^releases/[A-Za-z0-9._-]+$ ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "set -eu; ln -sfn '$PREVIOUS_PROJECTS_RELEASE' '$PROJECTS_PLUGIN_ROOT/current.rollback'; \
-                mv -Tf '$PROJECTS_PLUGIN_ROOT/current.rollback' '$PROJECTS_PLUGIN_ROOT/current'"
-            elif [[ -z "$PREVIOUS_PROJECTS_RELEASE" ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "if test -L '$PROJECTS_PLUGIN_ROOT/current'; then unlink '$PROJECTS_PLUGIN_ROOT/current'; fi"
-            else
-              printf 'Refusing unsafe projects rollback target: %s\n' "$PREVIOUS_PROJECTS_RELEASE" >&2
-              exit 1
-            fi
-          fi
-
-          if [[ "$SERVICES_SWITCHED" == "true" ]]; then
-            if [[ "$PREVIOUS_SERVICES_RELEASE" =~ ^releases/[A-Za-z0-9._-]+$ ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "set -eu; ln -sfn '$PREVIOUS_SERVICES_RELEASE' '$SERVICES_PLUGIN_ROOT/current.rollback'; \
-                mv -Tf '$SERVICES_PLUGIN_ROOT/current.rollback' '$SERVICES_PLUGIN_ROOT/current'"
-            elif [[ -z "$PREVIOUS_SERVICES_RELEASE" ]]; then
-              ssh "${ssh_options[@]}" "$remote" \
-                "if test -L '$SERVICES_PLUGIN_ROOT/current'; then unlink '$SERVICES_PLUGIN_ROOT/current'; fi"
-            else
-              printf 'Refusing unsafe services rollback target: %s\n' "$PREVIOUS_SERVICES_RELEASE" >&2
               exit 1
             fi
           fi

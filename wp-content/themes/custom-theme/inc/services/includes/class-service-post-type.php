@@ -134,18 +134,4 @@ final class Service_Post_Type {
 		);
 	}
 
-	/**
-	 * Make the service routes available immediately after activation.
-	 */
-	public static function activate(): void {
-		self::register_type();
-		flush_rewrite_rules();
-	}
-
-	/**
-	 * Remove the service routes when the plugin is disabled.
-	 */
-	public static function deactivate(): void {
-		flush_rewrite_rules();
-	}
 }

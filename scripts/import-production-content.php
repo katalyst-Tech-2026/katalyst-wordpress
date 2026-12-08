@@ -791,7 +791,7 @@ try {
 
 		if ( ! taxonomy_exists( $taxonomy ) ) {
 			throw new RuntimeException(
-				sprintf( 'Activate the local plugin that registers the %s taxonomy before syncing.', $taxonomy )
+				sprintf( 'Activate the Katalyst theme (or the extension providing the %s taxonomy) before syncing.', $taxonomy )
 			);
 		}
 
@@ -858,7 +858,7 @@ try {
 
 		if ( ! post_type_exists( $post_type ) ) {
 			throw new RuntimeException(
-				sprintf( 'Activate the local plugin that registers the %s post type before syncing.', $post_type )
+				sprintf( 'Activate the Katalyst theme (or the extension providing the %s post type) before syncing.', $post_type )
 			);
 		}
 

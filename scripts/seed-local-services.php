@@ -16,7 +16,7 @@ if (
 }
 
 if ( ! post_type_exists( 'service' ) || ! taxonomy_exists( 'service_capability' ) ) {
-	WP_CLI::error( 'Activate the Katalyst Services plugin before seeding services.' );
+	WP_CLI::error( 'Activate the Katalyst theme before seeding services.' );
 }
 
 $services = array(

@@ -136,18 +136,4 @@ final class Project_Post_Type {
 		);
 	}
 
-	/**
-	 * Prepare project administration.
-	 */
-	public static function activate(): void {
-		self::register_type();
-		flush_rewrite_rules();
-	}
-
-	/**
-	 * Refresh routes when the plugin is disabled.
-	 */
-	public static function deactivate(): void {
-		flush_rewrite_rules();
-	}
 }

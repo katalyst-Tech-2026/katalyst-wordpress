@@ -2,7 +2,7 @@
 /**
  * Private PDF storage for client projects.
  *
- * PDFs are stored in MySQL by default. Another plugin can replace storage
+ * PDFs are stored in MySQL by default. The Cloudflare module can replace storage
  * through the katalyst_enquiries_*_document filters.
  *
  * @package KatalystEnquiries
@@ -44,7 +44,7 @@ final class Client_Document_Store {
 	}
 
 	/**
-	 * Return the lower of the plugin and server upload limits.
+	 * Return the lower of the module and server upload limits.
 	 */
 	public static function max_file_size(): int {
 		return min( self::MAX_FILE_SIZE, wp_max_upload_size() );

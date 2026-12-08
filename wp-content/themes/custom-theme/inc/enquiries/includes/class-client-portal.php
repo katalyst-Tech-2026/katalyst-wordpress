@@ -800,12 +800,12 @@ final class Client_Portal {
 	 * Load the isolated public portal stylesheet.
 	 */
 	private function enqueue_assets(): void {
-		$path    = dirname( KATALYST_ENQUIRIES_FILE ) . '/assets/client-portal.css';
+		$path    = get_theme_file_path( 'inc/enquiries/assets/client-portal.css' );
 		$version = is_file( $path ) ? (string) filemtime( $path ) : KATALYST_ENQUIRIES_VERSION;
 
 		wp_enqueue_style(
 			'katalyst-client-portal',
-			plugins_url( 'assets/client-portal.css', KATALYST_ENQUIRIES_FILE ),
+			get_theme_file_uri( 'inc/enquiries/assets/client-portal.css' ),
 			array(),
 			$version
 		);

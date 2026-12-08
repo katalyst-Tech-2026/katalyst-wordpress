@@ -18,7 +18,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Initialize WordPress and activate the custom theme and site plugins:
+Initialize WordPress, activate the custom theme and the separate AI plugin:
 
 ```bash
 set -a
@@ -34,12 +34,25 @@ docker compose --profile tools run --rm wpcli core install \
   --skip-email
 
 docker compose --profile tools run --rm wpcli theme activate custom-theme
-docker compose --profile tools run --rm wpcli plugin activate \
-  katalyst-ai katalyst-enquiries katalyst-cloudflare katalyst-projects katalyst-services
+docker compose --profile tools run --rm wpcli plugin activate katalyst-ai
 ```
 
 Open <http://localhost:8080>. Local-only administrator details are stored in
 the ignored `.env` file.
+
+### Theme-owned business features
+
+`functions.php` loads `inc/features.php`, which initializes these modules:
+
+- `inc/services/`: service entries and capabilities;
+- `inc/projects/`: portfolio entries and categories/tags;
+- `inc/enquiries/`: enquiries, notifications, private clients and PDF access;
+- `inc/cloudflare/`: Worker-backed document storage and activity logging.
+
+Katalyst AI stays in `wp-content/plugins/katalyst-ai/`. The admin/login branding
+stays in the existing `wp-content/mu-plugins/` component. Theme initialization
+replaces the retired plugins' activation hooks; saved business data is not copied
+or reset.
 
 ### Theme development
 
@@ -81,8 +94,8 @@ Services, project cards and recent insights remain live collections: manage
 their entries through **Services**, **Projects** and **Posts**. Their editor
 previews include a **Manage content** link. The Contact introduction, next-step
 message and public contact details are editable blocks; the form fields,
-validation, Turnstile protection and email handling remain in the enquiry
-plugin. Form previews cannot submit enquiries from the editor.
+validation, Turnstile protection and email handling remain in the theme's enquiry
+module. Form previews cannot submit enquiries from the editor.
 
 Homepage artwork is initialized from the current project images, then belongs
 to the page so managers can replace it independently. Shared default sections
@@ -255,7 +268,7 @@ and erasure behaviour is reused rather than duplicated.
 
 ### Enquiry email delivery
 
-The `katalyst-enquiries` plugin stores every submission before attempting an
+The theme's `inc/enquiries/` module stores every submission before attempting an
 email notification. Post SMTP is the separately installed transport and log
 viewer; it is intentionally not vendored into this repository.
 
@@ -276,7 +289,7 @@ Mailtrap Email Sending or Hostinger SMTP without changing the enquiry form.
 
 ### Private client project pages
 
-The `katalyst-enquiries` plugin also provides a minimum client area without
+The theme's enquiry module also provides a minimum client area without
 accounts. It creates a private **Clients** administration menu and a public
 `/client/` access page for project updates and PDF delivery.
 
@@ -295,14 +308,14 @@ Codes are random, revocable, rate-limited on the public form, and stored only as
 one-way fingerprints. A generated code is shown once; resetting it immediately
 invalidates the previous code. PDFs are validated, capped at 15 MB or the
 server's lower upload limit, stored privately (in Cloudflare R2 when
-`katalyst-cloudflare` is active, otherwise a private database table) rather
+the Worker is configured, otherwise a private database table) rather
 than the public Media Library, and served through short-lived signed preview and
 download links. The first version is deliberately read-only and does not
 include accounts, approvals, invoices, or messaging.
 
 ### Cloudflare D1 and R2 storage
 
-The `katalyst-cloudflare` plugin moves simple storage jobs to Cloudflare
+The theme's `inc/cloudflare/` module moves simple storage jobs to Cloudflare
 through the same authenticated `katalyst-ai` Worker, reusing
 `KATALYST_AI_WORKER_URL` and `KATALYST_AI_WORKER_TOKEN`. WordPress never holds
 Cloudflare API credentials.
@@ -318,8 +331,8 @@ Records are namespaced by the WordPress host, so local (`localhost:8080`) and
 production (`wp.katalyst.tech`) data never mix. The `katalyst-media` bucket
 must stay private: do not enable its `r2.dev` URL or attach a public domain.
 
-When the plugin is inactive or the Worker is not configured, client PDFs keep
-using the enquiries plugin's MySQL table. Existing MySQL PDFs remain readable
+When the Worker is not configured, new client PDFs use
+the enquiry module's MySQL table. Existing MySQL PDFs remain readable
 until moved:
 
 ```bash
@@ -394,10 +407,11 @@ Pushes to `main` run `.github/workflows/deploy-production.yml`. The workflow:
 
 1. Installs locked frontend dependencies with `npm ci`.
 2. Builds optimized Vite and Tailwind assets.
-3. Creates runtime-only theme, Katalyst AI, enquiries, projects, services and
-   admin MU-plugin artifacts.
+3. Creates runtime-only theme (including its business modules), Katalyst AI,
+   and admin MU-plugin artifacts.
 4. Uploads them as immutable releases.
-5. Atomically points the production theme and plugins at those releases.
+5. Switches each component to its release, with the MU compatibility bridge
+   installed before the theme.
 6. Checks the deployed editor/admin assets, the login page's generated stylesheet
    URL and the public pages, restoring the previous releases if a check fails.
 
@@ -406,17 +420,48 @@ The workflow connects as the restricted `wpdeploy` user. It can write only to
 `wp-config.php`. WordPress core, uploads, configuration, and database data are
 outside the deployment path.
 
-Each owned plugin needs a one-time server bootstrap that links its WordPress
-plugin directory to the corresponding
-`/var/www/wp.katalyst.tech-deploy/plugins/<plugin>/current` path and activates
-the plugin. After that bootstrap, the workflow updates and rolls back the
-services and projects plugins atomically with the existing AI and enquiries
-plugins. The Katalyst Admin MU plugin similarly needs its loader file and asset
-directory linked to
-`/var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin/current`; the
-workflow then deploys and rolls that release back atomically as well. Production
-admin asset URLs use the public MU-plugin loader path, not the filesystem path
-of the symlinked release. The login-page check catches broken generated URLs
-even when the static files were uploaded successfully. Production
-verification fails if the Services or Projects REST route is unavailable, so an
-inactive or missing plugin cannot be hidden by theme fallback content.
+Katalyst AI remains the only standalone owned regular plugin. Its production
+directory links to `/var/www/wp.katalyst.tech-deploy/plugins/katalyst-ai/current`.
+Katalyst Admin remains a separate MU plugin for admin/login branding; its loader
+and asset directory link to
+`/var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin/current`.
+Admin asset URLs use the public MU-plugin path rather than a release's filesystem
+path. Production verification checks generated login asset URLs, services and
+projects REST routes, the enquiry form, and the client portal stylesheet.
+
+### Moving existing installations to theme-owned features
+
+Services, projects, enquiries/client access and Cloudflare storage now live in
+`themes/custom-theme/inc/` and load through `functions.php`. No separate activation
+is needed. The existing post types, taxonomies, option names, document table,
+metadata, shortcodes, REST routes and PHP namespaces remain unchanged. The AI
+planner continues to use the same enquiry classes. Email transport and Cloudflare
+credentials still require the same configuration.
+
+On a fresh site, the enquiry module initializes its document table, administrator
+permissions and client access page during `init`. Existing settings and records
+are reused. Rewrite rules refresh once when this feature layout is first adopted
+and after theme activation, rather than on every request. Switching to a different
+theme stops these features; it does not delete their data.
+
+For the managed production upgrade, Katalyst Admin includes an early compatibility
+bridge. While the active parent theme contains `inc/features.php`, it excludes the
+four retired plugins from loading and from the site's Plugins list. It leaves their
+stored activation settings and old release files intact, so an immediate rollback
+to the previous theme can load them again. Network administration still lists
+network plugins, which may be needed by sites running other themes. Keep the bridge
+and old releases through the rollback period.
+
+For a manual theme upgrade without that MU bridge, deactivate the four old
+standalone plugins before activating this theme. If they are accidentally left
+active, guards avoid duplicate class declarations and display an administrator
+notice; the old implementation continues serving that module until deactivated.
+Do not deactivate Katalyst AI or the separately installed mail transport.
+
+Run the isolated PHP lifecycle checks (no database required):
+
+```bash
+php scripts/test-theme-features.php
+```
+
+The existing local page-content and Cloudflare storage checks remain applicable.

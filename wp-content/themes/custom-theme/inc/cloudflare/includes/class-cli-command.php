@@ -35,7 +35,7 @@ final class CLI_Command {
 	 */
 	public function migrate_documents( array $args, array $assoc_args ): void {
 		if ( ! class_exists( Client_Document_Store::class ) ) {
-			WP_CLI::error( 'The Katalyst Enquiries plugin must be active.' );
+			WP_CLI::error( 'The Katalyst theme enquiry module must be loaded.' );
 		}
 
 		$dry_run    = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'dry-run', false );
