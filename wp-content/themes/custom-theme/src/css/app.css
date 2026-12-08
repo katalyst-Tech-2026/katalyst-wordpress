@@ -1804,75 +1804,93 @@ html[data-theme="dark"] .theme-toggle__icon::before {
 
 /* ── Team page ─────────────────────────────────────────────────────────── */
 
-/* Hero */
-.katalyst-team-hero {
-  padding-block: clamp(5rem, 10vw, 9rem);
-  background: var(--k-ink, #121212);
-  color: #fff;
+/* Give the values section a dark background matching the inspo design */
+.katalyst-team-values-section {
+  background: var(--k-base);
 }
 
-html[data-theme="dark"] .katalyst-team-hero {
-  background: #0a0a0a;
-}
-
-.katalyst-team-hero__inner {
+/* Two-column layout: left = labelled heading, right = stacked rows */
+.katalyst-team-values-inner {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(3rem, 7vw, 8rem);
-  align-items: center;
+  grid-template-columns: minmax(16rem, 0.55fr) minmax(0, 1fr);
+  gap: clamp(3rem, 8vw, 8rem);
+  align-items: start;
 }
 
-.katalyst-team-hero h1 {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(2.8rem, 6vw, 6.5rem);
-  font-weight: 800;
+/* Left column — accent border + heading */
+.katalyst-team-values-label {
+  position: relative;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--k-accent);
+}
+
+html[data-theme="dark"] .katalyst-team-values-label {
+  border-left-color: var(--k-highlight);
+}
+
+.katalyst-team-values-label h2 {
+  margin: 0 0 1rem;
+  color: var(--k-text);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  letter-spacing: -0.04em;
 }
 
-.katalyst-team-hero h1 em {
-  font-style: normal;
-  color: var(--k-highlight);
-}
-
-.katalyst-team-hero__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2rem;
-}
-
-.katalyst-team-hero__copy>p {
+.katalyst-team-values-label p {
   margin: 0;
-  max-width: 36ch;
-  color: rgb(255 255 255 / 65%);
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: var(--k-muted);
+  font-size: 1rem;
   line-height: 1.6;
 }
 
-.katalyst-team-hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.75rem;
-  background: #fff;
-  color: #121212;
-  border: none;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  transition: background var(--k-fast) var(--k-ease),
-    color var(--k-fast) var(--k-ease);
-  cursor: pointer;
+/* Right column — stacked rows */
+.katalyst-team-values-rows {
+  display: flex;
+  flex-direction: column;
 }
 
-.katalyst-team-hero__cta:hover {
-  background: var(--k-highlight);
-  color: #fff;
+.katalyst-team-values-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--k-line);
+}
+
+.katalyst-team-values-row:last-child {
+  border-bottom: 1px solid var(--k-line);
+}
+
+.katalyst-team-values-row h3 {
+  margin: 0;
+  color: var(--k-text);
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.katalyst-team-values-row p {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: clamp(0.9rem, 1.2vw, 1rem);
+  line-height: 1.65;
+}
+
+@media (width < 56rem) {
+  .katalyst-team-values-inner {
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 3.5rem);
+  }
+}
+
+@media (width < 36rem) {
+  .katalyst-team-values-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
 }
 
 /* Arch cards row */
@@ -2010,11 +2028,6 @@ html[data-theme="dark"] .katalyst-team-hero {
 
 /* responsive */
 @media (width < 64rem) {
-  .katalyst-team-hero__inner {
-    grid-template-columns: 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-  }
-
   .katalyst-team-arch-row {
     flex-wrap: wrap;
   }
