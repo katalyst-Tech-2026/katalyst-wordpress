@@ -3,13 +3,23 @@
  * Title: Katalyst team page
  * Slug: custom-theme/team-page
  * Categories: custom-theme-pages
- * Description: The complete Team page with live member profiles and values sections.
+ * Description: The complete Team page with arch-card member grid and values section.
  * Viewport Width: 1440
  *
  * @package CustomTheme
  */
 
 $members = \Katalyst\Team\Team_Member_Post_Type::get_members();
+
+// Dummy portrait URLs (picsum — stable per seed, greyscale applied via CSS)
+$dummy_photos = array(
+	'https://picsum.photos/seed/member1/400/600',
+	'https://picsum.photos/seed/member2/400/600',
+	'https://picsum.photos/seed/member3/400/600',
+	'https://picsum.photos/seed/member4/400/600',
+	'https://picsum.photos/seed/member5/400/600',
+	'https://picsum.photos/seed/member6/400/600',
+);
 
 $values = array(
 	array(
@@ -26,90 +36,71 @@ $values = array(
 	),
 );
 ?>
-<!-- wp:group {"tagName":"header","align":"full","className":"katalyst-team-section katalyst-page-hero","metadata":{"name":"Team introduction"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
-<header class="wp-block-group alignfull katalyst-team-section katalyst-page-hero">
-	<!-- wp:group {"className":"katalyst-shell katalyst-page-hero__inner","layout":{"type":"default"}} -->
-	<div class="wp-block-group katalyst-shell katalyst-page-hero__inner">
-		<!-- wp:group {"className":"katalyst-page-hero__copy katalyst-block-reveal","layout":{"type":"default"}} -->
-		<div class="wp-block-group katalyst-page-hero__copy katalyst-block-reveal">
-			<!-- wp:paragraph {"className":"katalyst-page-hero__eyebrow","metadata":{"name":"Breadcrumb"}} -->
-			<p class="katalyst-page-hero__eyebrow"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'custom-theme' ); ?></a> / <?php esc_html_e( 'Team', 'custom-theme' ); ?></p>
-			<!-- /wp:paragraph -->
-			<!-- wp:heading {"level":1,"metadata":{"name":"Team headline"}} -->
-			<h1 class="wp-block-heading"><?php esc_html_e( 'The people who do the work', 'custom-theme' ); ?></h1>
-			<!-- /wp:heading -->
-			<!-- wp:paragraph {"className":"katalyst-page-hero__description","metadata":{"name":"Team description"}} -->
-			<p class="katalyst-page-hero__description"><?php esc_html_e( 'A small, senior team of designers, engineers, and strategists. We stay close to every project so quality is never delegated away.', 'custom-theme' ); ?></p>
-			<!-- /wp:paragraph -->
-			<!-- wp:paragraph {"className":"katalyst-scroll-link","metadata":{"name":"Explore link"}} -->
-			<p class="katalyst-scroll-link"><a href="#members"><?php esc_html_e( 'Scroll to explore', 'custom-theme' ); ?> &darr;</a></p>
-			<!-- /wp:paragraph -->
-		</div>
-		<!-- /wp:group -->
-	</div>
-	<!-- /wp:group -->
-</header>
-<!-- /wp:group -->
 
-<!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-reference-section katalyst-team-members-section","anchor":"members","metadata":{"name":"Team members"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
-<section class="wp-block-group alignfull katalyst-team-section katalyst-reference-section katalyst-team-members-section" id="members">
-	<!-- wp:group {"className":"katalyst-shell","layout":{"type":"default"}} -->
-	<div class="wp-block-group katalyst-shell">
-		<!-- wp:group {"className":"katalyst-section-heading katalyst-block-reveal","layout":{"type":"default"}} -->
-		<div class="wp-block-group katalyst-section-heading katalyst-block-reveal">
-			<!-- wp:paragraph {"className":"katalyst-section-marker"} --><p class="katalyst-section-marker">P/01</p><!-- /wp:paragraph -->
-			<!-- wp:group {"layout":{"type":"default"}} -->
-			<div class="wp-block-group">
-				<!-- wp:heading --><h2 class="wp-block-heading"><?php esc_html_e( 'Meet the team', 'custom-theme' ); ?></h2><!-- /wp:heading -->
-				<!-- wp:paragraph --><p><?php esc_html_e( 'Each person owns their discipline end to end. No handoffs, no dilution.', 'custom-theme' ); ?></p><!-- /wp:paragraph -->
-			</div>
-			<!-- /wp:group -->
+<!-- Hero section -->
+<!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-team-hero","metadata":{"name":"Team hero"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull katalyst-team-section katalyst-team-hero">
+	<div class="katalyst-shell katalyst-team-hero__inner">
+		<!-- wp:heading {"level":1,"metadata":{"name":"Team headline"}} -->
+		<h1 class="wp-block-heading"><?php esc_html_e( 'The people who do the', 'custom-theme' ); ?> <em><?php esc_html_e( 'work', 'custom-theme' ); ?></em></h1>
+		<!-- /wp:heading -->
+		<div class="katalyst-team-hero__copy katalyst-block-reveal">
+			<!-- wp:paragraph {"metadata":{"name":"Team description"}} -->
+			<p><?php esc_html_e( 'A small, senior team of designers, engineers, and strategists. We stay close to every project so quality is never delegated away.', 'custom-theme' ); ?></p>
+			<!-- /wp:paragraph -->
+			<!-- wp:paragraph {"metadata":{"name":"Team CTA"}} -->
+			<a class="katalyst-team-hero__cta" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Work with us', 'custom-theme' ); ?> &nearr;</a>
+			<!-- /wp:paragraph -->
 		</div>
-		<!-- /wp:group -->
-		<?php if ( $members ) : ?>
-		<div class="katalyst-team-grid">
-			<?php foreach ( $members as $index => $member ) :
-				$role   = (string) get_post_meta( $member->ID, '_katalyst_member_role', true );
-				$skills_raw = (string) get_post_meta( $member->ID, '_katalyst_member_skills', true );
-				$skills = array_filter( array_map( 'trim', explode( ',', $skills_raw ) ) );
-				$bio    = $member->post_excerpt;
-				$initial = mb_strtoupper( mb_substr( $member->post_title, 0, 1 ) );
-				$has_photo = has_post_thumbnail( $member->ID );
-			?>
-			<article class="katalyst-team-card katalyst-block-reveal">
-				<div class="katalyst-team-card__avatar" aria-hidden="true">
-					<?php if ( $has_photo ) : ?>
-						<?php echo get_the_post_thumbnail( $member->ID, array( 64, 64 ), array( 'alt' => '' ) ); ?>
-					<?php else : ?>
-						<span><?php echo esc_html( $initial ); ?></span>
-					<?php endif; ?>
-				</div>
-				<p class="katalyst-section-marker"><?php echo esc_html( str_pad( (string) ( $index + 1 ), 2, '0', STR_PAD_LEFT ) ); ?></p>
-				<h3><?php echo esc_html( $member->post_title ); ?></h3>
-				<?php if ( $role ) : ?>
-				<p class="katalyst-team-card__role"><?php echo esc_html( $role ); ?></p>
-				<?php endif; ?>
-				<?php if ( $bio ) : ?>
-				<p><?php echo esc_html( $bio ); ?></p>
-				<?php endif; ?>
-				<?php if ( $skills ) : ?>
-				<ul class="katalyst-tag-list">
-					<?php foreach ( $skills as $skill ) : ?>
-					<li><?php echo esc_html( $skill ); ?></li>
-					<?php endforeach; ?>
-				</ul>
-				<?php endif; ?>
-			</article>
-			<?php endforeach; ?>
-		</div>
-		<?php else : ?>
-		<p class="katalyst-team-empty"><?php esc_html_e( 'Team members will appear here once published.', 'custom-theme' ); ?></p>
-		<?php endif; ?>
 	</div>
-	<!-- /wp:group -->
 </section>
 <!-- /wp:group -->
 
+<!-- Arch cards -->
+<!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-team-arch-section","anchor":"members","metadata":{"name":"Team members"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
+<section class="wp-block-group alignfull katalyst-team-section katalyst-team-arch-section" id="members">
+	<?php if ( $members ) : ?>
+	<div class="katalyst-team-arch-row">
+		<?php foreach ( $members as $index => $member ) :
+			$role   = (string) get_post_meta( $member->ID, '_katalyst_member_role', true );
+			$has_photo = has_post_thumbnail( $member->ID );
+			$photo_url = $has_photo
+				? get_the_post_thumbnail_url( $member->ID, 'large' )
+				: ( $dummy_photos[ $index % count( $dummy_photos ) ] ?? '' );
+			$initial = mb_strtoupper( mb_substr( $member->post_title, 0, 1 ) );
+		?>
+		<article class="katalyst-team-arch-card katalyst-block-reveal">
+			<div class="katalyst-team-arch-card__info">
+				<h3><?php echo esc_html( $member->post_title ); ?></h3>
+				<?php if ( $role ) : ?>
+				<p><?php echo esc_html( $role ); ?></p>
+				<?php endif; ?>
+			</div>
+			<?php if ( $photo_url ) : ?>
+			<div class="katalyst-team-arch-card__photo">
+				<img
+					src="<?php echo esc_url( $photo_url ); ?>"
+					alt="<?php echo esc_attr( $member->post_title ); ?>"
+					loading="lazy"
+					width="400"
+					height="600"
+				>
+			</div>
+			<?php else : ?>
+			<div class="katalyst-team-arch-card__initial" aria-hidden="true"><?php echo esc_html( $initial ); ?></div>
+			<?php endif; ?>
+		</article>
+		<?php endforeach; ?>
+	</div>
+	<?php else : ?>
+	<div class="katalyst-shell">
+		<p class="katalyst-team-empty"><?php esc_html_e( 'Team members will appear here once published.', 'custom-theme' ); ?></p>
+	</div>
+	<?php endif; ?>
+</section>
+<!-- /wp:group -->
+
+<!-- How we work -->
 <!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-reference-section katalyst-team-values-section","anchor":"values","metadata":{"name":"How we work"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
 <section class="wp-block-group alignfull katalyst-team-section katalyst-reference-section katalyst-team-values-section" id="values">
 	<!-- wp:group {"className":"katalyst-shell","layout":{"type":"default"}} -->
@@ -142,6 +133,7 @@ $values = array(
 </section>
 <!-- /wp:group -->
 
+<!-- CTA -->
 <!-- wp:group {"align":"full","className":"katalyst-team-section katalyst-about-cta katalyst-block-reveal","metadata":{"name":"Project call to action"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
 <div class="wp-block-group alignfull katalyst-team-section katalyst-about-cta katalyst-block-reveal">
 	<?php require __DIR__ . '/project-cta.php'; ?>

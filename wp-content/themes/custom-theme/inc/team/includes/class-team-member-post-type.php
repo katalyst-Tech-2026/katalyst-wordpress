@@ -94,6 +94,10 @@ final class Team_Member_Post_Type {
 	 * Register meta fields for the REST API and block editor.
 	 */
 	public static function register_meta(): void {
+		if ( ! function_exists( 'register_post_meta' ) ) {
+			return;
+		}
+
 		register_post_meta(
 			self::TYPE,
 			'_katalyst_member_role',
