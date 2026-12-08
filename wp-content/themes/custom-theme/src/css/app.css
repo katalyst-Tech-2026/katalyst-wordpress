@@ -236,7 +236,7 @@ main {
 
 .site-header {
   --header-color: var(--k-text);
-  position: absolute;
+  position: fixed;
   z-index: 120;
   top: 0;
   right: 0;
@@ -248,6 +248,16 @@ main {
   padding: clamp(1.25rem, 3vw, 2rem) var(--k-gutter);
   color: var(--header-color);
   pointer-events: none;
+  background: rgb(from var(--k-base) r g b / 0);
+  backdrop-filter: blur(0px);
+  transition:
+    background var(--k-medium) ease,
+    backdrop-filter var(--k-medium) ease;
+}
+
+.site-header.is-scrolled {
+  background: rgb(from var(--k-base) r g b / 88%);
+  backdrop-filter: blur(12px);
 }
 
 .site-header--inverse {
