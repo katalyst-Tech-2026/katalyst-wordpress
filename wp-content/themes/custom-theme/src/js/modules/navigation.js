@@ -11,9 +11,19 @@ export function initNavigation() {
   const toggle = document.querySelector("[data-menu-toggle]");
   const menu = document.querySelector("[data-site-menu]");
   const closeButtons = [...document.querySelectorAll("[data-menu-close]")];
+  const header = document.querySelector("[data-site-header]");
 
   if (!toggle || !menu) {
     return;
+  }
+
+  // Sticky header — add backdrop once user scrolls past the header height
+  if (header) {
+    const updateScrolled = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 80);
+    };
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
   }
 
   const menuLabel = toggle.querySelector(".menu-toggle__label");

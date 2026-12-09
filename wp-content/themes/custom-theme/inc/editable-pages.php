@@ -19,7 +19,7 @@ function custom_theme_editable_pages(): array {
 		'services' => array( 'sections' => 6, 'supplementary_index' => 4, 'template' => 'page-services.php' ),
 		'work'     => array( 'sections' => 3, 'supplementary_index' => 2, 'template' => 'page-work.php' ),
 		'contact'  => array( 'sections' => 3, 'supplementary_index' => 3, 'template' => 'page-contact.php' ),
-		'team'     => array( 'sections' => 4, 'supplementary_index' => 3, 'template' => 'page-team.php' ),
+		'team'     => array( 'sections' => 5, 'supplementary_index' => 4, 'template' => 'page-team.php' ),
 	);
 }
 
