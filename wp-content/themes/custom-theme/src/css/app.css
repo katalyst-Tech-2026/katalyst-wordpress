@@ -1812,6 +1812,434 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   font-size: 1.5rem;
 }
 
+/* ── Team member detail page ────────────────────────────────────────────── */
+
+.katalyst-member-hero {
+  background: var(--k-feature-bg);
+  color: var(--k-feature-text);
+  padding-top: clamp(6rem, 12vw, 10rem);
+  padding-bottom: 0;
+  min-height: 70vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.katalyst-member-hero__inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 24rem);
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: flex-end;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+.katalyst-member-hero__copy {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.katalyst-member-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--k-feature-muted);
+  margin: 0 0 1.25rem;
+}
+
+.katalyst-member-hero__eyebrow a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.katalyst-member-hero__eyebrow a:hover {
+  color: var(--k-highlight);
+}
+
+.katalyst-member-hero__name {
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--k-feature-text);
+  margin: 0 0 0.75rem;
+}
+
+.katalyst-member-hero__role {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--k-highlight);
+  margin: 0 0 1.75rem;
+}
+
+.katalyst-member-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.katalyst-member-hero__link {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--k-feature-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition: color var(--k-fast) var(--k-ease),
+    text-decoration-color var(--k-fast) var(--k-ease);
+}
+
+.katalyst-member-hero__link:hover {
+  color: var(--k-feature-text);
+  text-decoration-color: currentcolor;
+}
+
+.katalyst-member-hero__link--resume {
+  color: var(--k-highlight);
+}
+
+/* Photo sits flush at the bottom of the hero — grounded, not floating */
+.katalyst-member-hero__photo-wrap {
+  position: relative;
+  align-self: flex-end;
+}
+
+.katalyst-member-hero__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+/* Subtle gradient at the bottom of the photo to blend into the page */
+.katalyst-member-hero__photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  background: linear-gradient(to bottom, transparent, var(--k-base));
+  pointer-events: none;
+}
+
+/* Bio */
+.katalyst-member-bio {
+  background: var(--k-surface);
+}
+
+.katalyst-member-bio .katalyst-prose {
+  max-width: 72ch;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.8;
+  color: var(--k-muted);
+}
+
+.katalyst-member-bio .katalyst-prose p {
+  margin: 0 0 1.5rem;
+}
+
+.katalyst-member-bio .katalyst-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* Skills */
+.katalyst-member-skills__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.katalyst-skill-tag {
+  display: inline-block;
+  background: var(--tag-bg, var(--k-accent));
+  color: var(--tag-text, #fff);
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* Experience */
+.katalyst-experience-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--k-line);
+}
+
+.katalyst-experience-entry {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  padding-block: 2rem;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.katalyst-experience-entry__dates {
+  font-family: var(--font-mono);
+  font-size: 0.775rem;
+  letter-spacing: 0.04em;
+  color: var(--k-muted);
+  padding-top: 0.2rem;
+}
+
+.katalyst-experience-entry__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--k-text);
+  margin: 0 0 0.4rem;
+}
+
+.katalyst-experience-entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--k-muted);
+  margin: 0 0 0.75rem;
+}
+
+.katalyst-experience-entry__sep {
+  color: var(--k-line);
+}
+
+.katalyst-experience-entry__badge {
+  display: inline-block;
+  background: var(--k-feature-bg);
+  color: var(--k-feature-muted);
+  border: 1px solid var(--k-line);
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.katalyst-experience-entry__description {
+  font-size: 0.9375rem;
+  color: var(--k-text);
+  margin: 0 0 0.75rem;
+  line-height: 1.65;
+}
+
+.katalyst-experience-entry__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.katalyst-experience-entry__skills li {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--k-muted);
+  background: var(--k-surface);
+  border: 1px solid var(--k-soft-line);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+
+
+/* Back link */
+/* Experience compact summary */
+.katalyst-experience-summary__row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.katalyst-experience-summary__dates {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--k-muted);
+}
+
+.katalyst-experience-summary__title {
+  font-weight: 700;
+  color: var(--k-text);
+  font-size: 0.95rem;
+}
+
+.katalyst-experience-summary__company {
+  color: var(--k-muted);
+  font-size: 0.875rem;
+}
+
+/* Member project grid */
+.katalyst-member-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.katalyst-member-project-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--k-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--k-card);
+  transition: box-shadow var(--k-fast) var(--k-ease),
+    transform var(--k-fast) var(--k-ease);
+}
+
+.katalyst-member-project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+}
+
+.katalyst-member-project-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.katalyst-member-project-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--k-medium) var(--k-ease);
+}
+
+.katalyst-member-project-card:hover .katalyst-member-project-card__media img {
+  transform: scale(1.03);
+}
+
+.katalyst-member-project-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  flex: 1;
+}
+
+.katalyst-member-project-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.katalyst-member-project-card__header h3 {
+  margin: 0;
+  color: var(--k-text);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.katalyst-member-project-card__role {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  background: var(--k-feature-bg);
+  color: var(--k-accent);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .katalyst-member-project-card__role {
+  color: var(--k-highlight);
+}
+
+.katalyst-member-project-card__body>p {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  flex: 1;
+}
+
+@media (width < 48rem) {
+  .katalyst-member-project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .katalyst-experience-summary__row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+.katalyst-member-back {
+  padding-block: 2rem;
+}
+
+.katalyst-member-back__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: var(--k-muted);
+  text-decoration: none;
+  transition: color var(--k-fast) var(--k-ease);
+}
+
+.katalyst-member-back__link:hover {
+  color: var(--k-accent);
+}
+
+/* Career prose summary — sits inside the bio section */
+.katalyst-member-career__summary {
+  max-width: 72ch;
+  margin: 1.5rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.8;
+  color: var(--k-muted);
+  font-style: italic;
+}
+
+/* Responsive */
+@media (width < 48rem) {
+  .katalyst-member-hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .katalyst-member-hero__photo-wrap {
+    order: -1;
+    max-width: 16rem;
+    margin-inline: auto;
+  }
+
+  .katalyst-experience-entry {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .katalyst-experience-entry__dates {
+    padding-top: 0;
+  }
+}
+
 /* ── Team page ─────────────────────────────────────────────────────────── */
 
 /* Give the values section a dark background matching the inspo design */
@@ -1928,6 +2356,15 @@ html[data-theme="dark"] .katalyst-team-values-label {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--k-medium) var(--k-ease),
+    box-shadow var(--k-medium) var(--k-ease);
+}
+
+.katalyst-team-arch-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 18%);
 }
 
 /* Stagger heights — odd cards are shorter, even are taller */
@@ -1978,26 +2415,36 @@ html[data-theme="dark"] .katalyst-team-values-label {
 .katalyst-team-arch-card__info {
   position: relative;
   z-index: 2;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 2.5vw, 1.75rem) 0;
+  padding: clamp(1.75rem, 3vw, 2.25rem) clamp(1.25rem, 2.5vw, 1.75rem) 0;
+  /* Ensure text clears the arch curve at the top corners */
+  margin-inline: auto;
+  width: 70%;
+  text-align: center;
 }
 
 .katalyst-team-arch-card__info h3 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.25rem;
   color: #121212;
-  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .katalyst-team-arch-card__info p {
   margin: 0;
   color: rgb(18 18 18 / 60%);
   font-family: var(--font-mono);
-  font-size: clamp(0.65rem, 1vw, 0.75rem);
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* photo fills the lower portion of the arch */

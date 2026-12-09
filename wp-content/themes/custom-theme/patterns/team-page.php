@@ -9,17 +9,6 @@
  * @package CustomTheme
  */
 
-$members = \Katalyst\Team\Team_Member_Post_Type::get_members();
-
-$dummy_photos = array(
-	'https://picsum.photos/seed/member1/400/600',
-	'https://picsum.photos/seed/member2/400/600',
-	'https://picsum.photos/seed/member3/400/600',
-	'https://picsum.photos/seed/member4/400/600',
-	'https://picsum.photos/seed/member5/400/600',
-	'https://picsum.photos/seed/member6/400/600',
-);
-
 $values = array(
 	array(
 		'title' => __( 'Senior by default', 'custom-theme' ),
@@ -43,50 +32,6 @@ get_template_part( 'template-parts/blocks/page-hero', null, array(
 	'anchor'      => 'members',
 ) );
 ?>
-
-<!-- Arch cards -->
-<!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-team-arch-section","anchor":"members","metadata":{"name":"Team members"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
-<section class="wp-block-group alignfull katalyst-team-section katalyst-team-arch-section" id="members">
-	<?php if ( $members ) : ?>
-	<div class="katalyst-team-arch-row">
-		<?php foreach ( $members as $index => $member ) :
-			$role      = (string) get_post_meta( $member->ID, '_katalyst_member_role', true );
-			$has_photo = has_post_thumbnail( $member->ID );
-			$photo_url = $has_photo
-				? get_the_post_thumbnail_url( $member->ID, 'large' )
-				: ( $dummy_photos[ $index % count( $dummy_photos ) ] ?? '' );
-			$initial   = mb_strtoupper( mb_substr( $member->post_title, 0, 1 ) );
-		?>
-		<article class="katalyst-team-arch-card katalyst-block-reveal">
-			<div class="katalyst-team-arch-card__info">
-				<h3><?php echo esc_html( $member->post_title ); ?></h3>
-				<?php if ( $role ) : ?>
-				<p><?php echo esc_html( $role ); ?></p>
-				<?php endif; ?>
-			</div>
-			<?php if ( $photo_url ) : ?>
-			<div class="katalyst-team-arch-card__photo">
-				<img
-					src="<?php echo esc_url( $photo_url ); ?>"
-					alt="<?php echo esc_attr( $member->post_title ); ?>"
-					loading="lazy"
-					width="400"
-					height="600"
-				>
-			</div>
-			<?php else : ?>
-			<div class="katalyst-team-arch-card__initial" aria-hidden="true"><?php echo esc_html( $initial ); ?></div>
-			<?php endif; ?>
-		</article>
-		<?php endforeach; ?>
-	</div>
-	<?php else : ?>
-	<div class="katalyst-shell">
-		<p class="katalyst-team-empty"><?php esc_html_e( 'Team members will appear here once published.', 'custom-theme' ); ?></p>
-	</div>
-	<?php endif; ?>
-</section>
-<!-- /wp:group -->
 
 <!-- How we work -->
 <!-- wp:group {"tagName":"section","align":"full","className":"katalyst-team-section katalyst-reference-section katalyst-team-values-section","anchor":"values","metadata":{"name":"How we work"},"templateLock":"contentOnly","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->

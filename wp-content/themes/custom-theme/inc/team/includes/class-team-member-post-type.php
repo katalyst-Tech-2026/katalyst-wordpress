@@ -3,11 +3,14 @@
  * Team member post type and meta fields.
  *
  * Meta fields:
- *   _katalyst_member_role   string  Job title / role
- *   _katalyst_member_skills string  Comma-separated skill tags
- *
- * The member's bio lives in the post excerpt so it is editable from the main
- * post editor without a custom metabox.
+ *   _katalyst_member_role        string  Job title / role
+ *   _katalyst_member_bio         string  Back-compat; bio also lives in post_content
+ *   _katalyst_member_resume_url  string  Resume / CV download URL
+ *   _katalyst_member_github      string  GitHub profile URL
+ *   _katalyst_member_linkedin    string  LinkedIn profile URL
+ *   _katalyst_member_twitter     string  Twitter / X profile URL
+ *   _katalyst_member_skills      string  JSON: [{"name":"PHP","color":"#3b82f6"}]
+ *   _katalyst_member_experience  string  JSON array of experience entries
  *
  * @package KatalystTeam
  */
@@ -19,6 +22,18 @@ namespace Katalyst\Team;
 final class Team_Member_Post_Type {
 
 	public const TYPE = 'katalyst_member';
+
+	public const META_ROLE        = '_katalyst_member_role';
+	public const META_BIO         = '_katalyst_member_bio'; // kept for back-compat; bio now also in post_content
+	public const META_RESUME_URL  = '_katalyst_member_resume_url';
+	public const META_GITHUB      = '_katalyst_member_github';
+	public const META_LINKEDIN    = '_katalyst_member_linkedin';
+	public const META_TWITTER     = '_katalyst_member_twitter';
+	public const META_EMAIL       = '_katalyst_member_email';
+	public const META_SKILLS      = '_katalyst_member_skills'; // JSON: [{"name":"PHP","color":"#3b82f6"}]
+	public const META_EXPERIENCE  = '_katalyst_member_experience'; // JSON array
+	public const META_EDUCATION   = '_katalyst_member_education'; // JSON array
+	public const META_PROJECTS    = '_katalyst_member_projects';  // JSON: [{"projectId":123,"role":"Lead Developer"}]
 
 	/**
 	 * Register hooks.
@@ -60,9 +75,9 @@ final class Team_Member_Post_Type {
 					'item_reverted_to_draft'   => __( 'Team member reverted to draft.', 'custom-theme' ),
 					'item_updated'             => __( 'Team member updated.', 'custom-theme' ),
 				),
-				'public'              => false,
-				'publicly_queryable'  => false,
-				'exclude_from_search' => true,
+				'public'              => true,
+				'publicly_queryable'  => true,
+				'exclude_from_search' => false,
 				'show_ui'             => true,
 				'show_in_menu'        => true,
 				'show_in_nav_menus'   => false,
@@ -73,15 +88,18 @@ final class Team_Member_Post_Type {
 				'menu_position'       => 23,
 				'supports'            => array(
 					'title',
-					'excerpt',
+					'editor',
 					'thumbnail',
 					'revisions',
 					'page-attributes',
 				),
 				'hierarchical'        => false,
 				'has_archive'         => false,
-				'rewrite'             => false,
-				'query_var'           => false,
+				'rewrite'             => array(
+					'slug'       => 'team',
+					'with_front' => false,
+				),
+				'query_var'           => true,
 				'can_export'          => true,
 				'delete_with_user'    => false,
 				'capability_type'     => 'page',
@@ -100,7 +118,7 @@ final class Team_Member_Post_Type {
 
 		register_post_meta(
 			self::TYPE,
-			'_katalyst_member_role',
+			self::META_ROLE,
 			array(
 				'type'              => 'string',
 				'description'       => __( 'Job title or role.', 'custom-theme' ),
@@ -114,10 +132,135 @@ final class Team_Member_Post_Type {
 
 		register_post_meta(
 			self::TYPE,
-			'_katalyst_member_skills',
+			self::META_BIO,
 			array(
 				'type'              => 'string',
-				'description'       => __( 'Comma-separated skill tags shown on the team page.', 'custom-theme' ),
+				'description'       => __( 'Member bio (back-compat). Bio now also lives in post_content.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_textarea_field',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_RESUME_URL,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Resume or CV download URL.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'esc_url_raw',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_GITHUB,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'GitHub profile URL.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'esc_url_raw',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_LINKEDIN,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'LinkedIn profile URL.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'esc_url_raw',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_TWITTER,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Twitter / X profile URL.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'esc_url_raw',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_EMAIL,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Public contact email address.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_email',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_SKILLS,			array(
+				'type'              => 'string',
+				'description'       => __( 'Skills as JSON: [{"name":"PHP","color":"#3b82f6"}].', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_text_field',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_EXPERIENCE,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Experience entries as a JSON array.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_text_field',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_EDUCATION,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Education entries as a JSON array.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_text_field',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
+			self::META_PROJECTS,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Projects as JSON: [{"projectId":123,"role":"Lead Developer"}].', 'custom-theme' ),
 				'single'            => true,
 				'default'           => '',
 				'sanitize_callback' => 'sanitize_text_field',
@@ -128,107 +271,23 @@ final class Team_Member_Post_Type {
 	}
 
 	/**
-	 * Add a simple metabox for role and skills.
+	 * Delegate metabox registration to Team_Member_Meta.
 	 */
 	public static function add_meta_boxes(): void {
-		add_meta_box(
-			'katalyst_member_details',
-			__( 'Member details', 'custom-theme' ),
-			array( self::class, 'render_meta_box' ),
-			self::TYPE,
-			'normal',
-			'high'
-		);
+		Team_Member_Meta::add_meta_boxes();
 	}
 
 	/**
-	 * Render the member details metabox.
-	 */
-	public static function render_meta_box( \WP_Post $post ): void {
-		wp_nonce_field( 'katalyst_member_meta', 'katalyst_member_nonce' );
-
-		$role   = (string) get_post_meta( $post->ID, '_katalyst_member_role', true );
-		$skills = (string) get_post_meta( $post->ID, '_katalyst_member_skills', true );
-		?>
-		<table class="form-table" role="presentation">
-			<tr>
-				<th scope="row">
-					<label for="katalyst_member_role"><?php esc_html_e( 'Role / job title', 'custom-theme' ); ?></label>
-				</th>
-				<td>
-					<input
-						type="text"
-						id="katalyst_member_role"
-						name="katalyst_member_role"
-						value="<?php echo esc_attr( $role ); ?>"
-						class="regular-text"
-						placeholder="<?php esc_attr_e( 'e.g. Lead Engineer', 'custom-theme' ); ?>"
-					>
-				</td>
-			</tr>
-			<tr>
-				<th scope="row">
-					<label for="katalyst_member_skills"><?php esc_html_e( 'Skills', 'custom-theme' ); ?></label>
-				</th>
-				<td>
-					<input
-						type="text"
-						id="katalyst_member_skills"
-						name="katalyst_member_skills"
-						value="<?php echo esc_attr( $skills ); ?>"
-						class="regular-text"
-						placeholder="<?php esc_attr_e( 'e.g. Strategy, Engineering, Architecture', 'custom-theme' ); ?>"
-					>
-					<p class="description"><?php esc_html_e( 'Separate skills with commas. These appear as tags on the team page.', 'custom-theme' ); ?></p>
-				</td>
-			</tr>
-		</table>
-		<p class="description" style="margin-top:1rem;">
-			<?php esc_html_e( 'The member\'s bio is written in the Excerpt field above. The profile photo uses the Featured Image.', 'custom-theme' ); ?>
-		</p>
-		<?php
-	}
-
-	/**
-	 * Save the metabox values.
+	 * Delegate metabox saving to Team_Member_Meta.
 	 */
 	public static function save_meta( int $post_id ): void {
-		if (
-			! isset( $_POST['katalyst_member_nonce'] )
-			|| ! wp_verify_nonce( sanitize_key( $_POST['katalyst_member_nonce'] ), 'katalyst_member_meta' )
-		) {
-			return;
-		}
-
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return;
-		}
-
-		if ( isset( $_POST['katalyst_member_role'] ) ) {
-			update_post_meta(
-				$post_id,
-				'_katalyst_member_role',
-				sanitize_text_field( wp_unslash( $_POST['katalyst_member_role'] ) )
-			);
-		}
-
-		if ( isset( $_POST['katalyst_member_skills'] ) ) {
-			update_post_meta(
-				$post_id,
-				'_katalyst_member_skills',
-				sanitize_text_field( wp_unslash( $_POST['katalyst_member_skills'] ) )
-			);
-		}
+		Team_Member_Meta::save( $post_id );
 	}
 
 	/**
 	 * Return all published team members ordered by menu_order.
 	 *
-	 * @return WP_Post[]
+	 * @return \WP_Post[]
 	 */
 	public static function get_members(): array {
 		$query = new \WP_Query(
@@ -239,10 +298,32 @@ final class Team_Member_Post_Type {
 				'orderby'                => 'menu_order',
 				'order'                  => 'ASC',
 				'no_found_rows'          => true,
+				'cache_results'          => false,
 				'update_post_term_cache' => false,
 			)
 		);
 
 		return $query->posts;
+	}
+
+	/**
+	 * Return structured data for a single team member.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array{role:string,resume_url:string,github:string,linkedin:string,twitter:string,skills:array,experience:array}
+	 */
+	public static function get_member_data( int $post_id ): array {
+		return array(
+			'role'       => (string) get_post_meta( $post_id, self::META_ROLE, true ),
+			'resume_url' => (string) get_post_meta( $post_id, self::META_RESUME_URL, true ),
+			'email'      => (string) get_post_meta( $post_id, self::META_EMAIL, true ),
+			'github'     => (string) get_post_meta( $post_id, self::META_GITHUB, true ),
+			'linkedin'   => (string) get_post_meta( $post_id, self::META_LINKEDIN, true ),
+			'twitter'    => (string) get_post_meta( $post_id, self::META_TWITTER, true ),
+			'skills'     => json_decode( (string) get_post_meta( $post_id, self::META_SKILLS, true ), true ) ?: array(),
+			'experience' => json_decode( (string) get_post_meta( $post_id, self::META_EXPERIENCE, true ), true ) ?: array(),
+			'education'  => json_decode( (string) get_post_meta( $post_id, self::META_EDUCATION, true ), true ) ?: array(),
+			'projects'   => json_decode( (string) get_post_meta( $post_id, self::META_PROJECTS, true ), true ) ?: array(),
+		);
 	}
 }
