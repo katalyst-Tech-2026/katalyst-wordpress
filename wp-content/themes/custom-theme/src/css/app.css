@@ -2429,9 +2429,6 @@ html[data-theme="dark"] .katalyst-team-values-label {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .katalyst-team-arch-card__info p {
@@ -2442,9 +2439,6 @@ html[data-theme="dark"] .katalyst-team-values-label {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* photo fills the lower portion of the arch */
