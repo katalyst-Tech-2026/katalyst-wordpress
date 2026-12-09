@@ -138,9 +138,11 @@ while ( have_posts() ) :
 
 	<!-- ── Bio + career summary section ─────────────────────────────────── -->
 	<?php
-	// Build career summary from experience data.
+	// Build career summary — use manual override if set, otherwise auto-generate.
 	$career_summary = '';
-	if ( $has_experience ) {
+	if ( '' !== $data['career_summary'] ) {
+		$career_summary = $data['career_summary'];
+	} elseif ( $has_experience ) {
 		$current_role = null;
 		$past_roles   = array();
 

@@ -273,6 +273,21 @@ final class Team_Member_Meta {
 					>
 				</td>
 			</tr>
+			<tr>
+				<th scope="row">
+					<label for="katalyst_member_career_summary"><?php esc_html_e( 'Career summary', 'custom-theme' ); ?></label>
+				</th>
+				<td>
+					<textarea
+						id="katalyst_member_career_summary"
+						name="katalyst_member_career_summary"
+						class="large-text"
+						rows="3"
+						placeholder="<?php esc_attr_e( 'Leave blank to auto-generate from experience entries.', 'custom-theme' ); ?>"
+					><?php echo esc_textarea( (string) get_post_meta( $post->ID, Team_Member_Post_Type::META_CAREER_SUMMARY, true ) ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Shown after the bio. If blank, a sentence is auto-generated from the Experience entries below.', 'custom-theme' ); ?></p>
+				</td>
+			</tr>
 		</table>
 		<p class="description" style="margin-top:0.5rem;">
 			<?php esc_html_e( 'The member\'s full bio is written in the main editor above. The profile photo uses the Featured Image.', 'custom-theme' ); ?>
@@ -616,6 +631,14 @@ final class Team_Member_Meta {
 				$post_id,
 				Team_Member_Post_Type::META_TWITTER,
 				esc_url_raw( wp_unslash( $_POST['katalyst_member_twitter'] ) )
+			);
+		}
+
+		if ( isset( $_POST['katalyst_member_career_summary'] ) ) {
+			update_post_meta(
+				$post_id,
+				Team_Member_Post_Type::META_CAREER_SUMMARY,
+				sanitize_textarea_field( wp_unslash( $_POST['katalyst_member_career_summary'] ) )
 			);
 		}
 
