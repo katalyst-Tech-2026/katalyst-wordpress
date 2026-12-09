@@ -30,6 +30,7 @@ final class Team_Member_Post_Type {
 	public const META_LINKEDIN    = '_katalyst_member_linkedin';
 	public const META_TWITTER     = '_katalyst_member_twitter';
 	public const META_EMAIL       = '_katalyst_member_email';
+	public const META_CAREER_SUMMARY = '_katalyst_member_career_summary';
 	public const META_SKILLS      = '_katalyst_member_skills'; // JSON: [{"name":"PHP","color":"#3b82f6"}]
 	public const META_EXPERIENCE  = '_katalyst_member_experience'; // JSON array
 	public const META_EDUCATION   = '_katalyst_member_education'; // JSON array
@@ -216,6 +217,20 @@ final class Team_Member_Post_Type {
 
 		register_post_meta(
 			self::TYPE,
+			self::META_CAREER_SUMMARY,
+			array(
+				'type'              => 'string',
+				'description'       => __( 'Optional career summary override. If set, replaces the auto-generated sentence.', 'custom-theme' ),
+				'single'            => true,
+				'default'           => '',
+				'sanitize_callback' => 'sanitize_textarea_field',
+				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+				'show_in_rest'      => true,
+			)
+		);
+
+		register_post_meta(
+			self::TYPE,
 			self::META_SKILLS,			array(
 				'type'              => 'string',
 				'description'       => __( 'Skills as JSON: [{"name":"PHP","color":"#3b82f6"}].', 'custom-theme' ),
@@ -314,16 +329,17 @@ final class Team_Member_Post_Type {
 	 */
 	public static function get_member_data( int $post_id ): array {
 		return array(
-			'role'       => (string) get_post_meta( $post_id, self::META_ROLE, true ),
-			'resume_url' => (string) get_post_meta( $post_id, self::META_RESUME_URL, true ),
-			'email'      => (string) get_post_meta( $post_id, self::META_EMAIL, true ),
-			'github'     => (string) get_post_meta( $post_id, self::META_GITHUB, true ),
-			'linkedin'   => (string) get_post_meta( $post_id, self::META_LINKEDIN, true ),
-			'twitter'    => (string) get_post_meta( $post_id, self::META_TWITTER, true ),
-			'skills'     => json_decode( (string) get_post_meta( $post_id, self::META_SKILLS, true ), true ) ?: array(),
-			'experience' => json_decode( (string) get_post_meta( $post_id, self::META_EXPERIENCE, true ), true ) ?: array(),
-			'education'  => json_decode( (string) get_post_meta( $post_id, self::META_EDUCATION, true ), true ) ?: array(),
-			'projects'   => json_decode( (string) get_post_meta( $post_id, self::META_PROJECTS, true ), true ) ?: array(),
+			'role'           => (string) get_post_meta( $post_id, self::META_ROLE, true ),
+			'resume_url'     => (string) get_post_meta( $post_id, self::META_RESUME_URL, true ),
+			'email'          => (string) get_post_meta( $post_id, self::META_EMAIL, true ),
+			'github'         => (string) get_post_meta( $post_id, self::META_GITHUB, true ),
+			'linkedin'       => (string) get_post_meta( $post_id, self::META_LINKEDIN, true ),
+			'twitter'        => (string) get_post_meta( $post_id, self::META_TWITTER, true ),
+			'career_summary' => (string) get_post_meta( $post_id, self::META_CAREER_SUMMARY, true ),
+			'skills'         => json_decode( (string) get_post_meta( $post_id, self::META_SKILLS, true ), true ) ?: array(),
+			'experience'     => json_decode( (string) get_post_meta( $post_id, self::META_EXPERIENCE, true ), true ) ?: array(),
+			'education'      => json_decode( (string) get_post_meta( $post_id, self::META_EDUCATION, true ), true ) ?: array(),
+			'projects'       => json_decode( (string) get_post_meta( $post_id, self::META_PROJECTS, true ), true ) ?: array(),
 		);
 	}
 }
