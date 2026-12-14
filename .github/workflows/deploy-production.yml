@@ -233,7 +233,7 @@ jobs:
             "https://katalyst.tech/wp-login.php?release=$GITHUB_SHA" \
             --output "$RUNNER_TEMP/login.html"
           if ! grep -oE "<link[^>]*[[:space:]]id=['\"]katalyst-admin-login-css['\"][^>]*>" "$RUNNER_TEMP/login.html" |
-            grep -Eq "[[:space:]]href=['\"]https://wp[.]katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
+            grep -Eq "[[:space:]]href=['\"]https://katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
             printf 'The login page did not reference the public Katalyst Admin stylesheet URL.\n' >&2
             exit 1
           fi
