@@ -416,15 +416,15 @@ Pushes to `main` run `.github/workflows/deploy-production.yml`. The workflow:
    URL and the public pages, restoring the previous releases if a check fails.
 
 The workflow connects as the restricted `wpdeploy` user. It can write only to
-`/var/www/katalyst.tech-deploy`; it cannot use `sudo` or read
+`/var/www/wp.katalyst.tech-deploy`; it cannot use `sudo` or read
 `wp-config.php`. WordPress core, uploads, configuration, and database data are
 outside the deployment path.
 
 Katalyst AI remains the only standalone owned regular plugin. Its production
-directory links to `/var/www/katalyst.tech-deploy/plugins/katalyst-ai/current`.
+directory links to `/var/www/wp.katalyst.tech-deploy/plugins/katalyst-ai/current`.
 Katalyst Admin remains a separate MU plugin for admin/login branding; its loader
 and asset directory link to
-`/var/www/katalyst.tech-deploy/mu-plugins/katalyst-admin/current`.
+`/var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin/current`.
 Admin asset URLs use the public MU-plugin path rather than a release's filesystem
 path. Production verification checks generated login asset URLs, services and
 projects REST routes, the enquiry form, and the client portal stylesheet.
