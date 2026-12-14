@@ -20,14 +20,14 @@ jobs:
     timeout-minutes: 15
     environment:
       name: production
-      url: https://wp.katalyst.tech
+      url: https://katalyst.tech
     env:
       THEME_DIR: wp-content/themes/custom-theme
       AI_PLUGIN_DIR: wp-content/plugins/katalyst-ai
       ADMIN_MU_PLUGIN_DIR: wp-content/mu-plugins
-      DEPLOY_ROOT: /var/www/wp.katalyst.tech-deploy
-      AI_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-ai
-      ADMIN_MU_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin
+      DEPLOY_ROOT: /var/www/katalyst.tech-deploy
+      AI_PLUGIN_ROOT: /var/www/katalyst.tech-deploy/plugins/katalyst-ai
+      ADMIN_MU_PLUGIN_ROOT: /var/www/katalyst.tech-deploy/mu-plugins/katalyst-admin
 
     steps:
       - name: Check out repository
@@ -198,17 +198,17 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            "https://wp.katalyst.tech/wp-content/themes/custom-theme/dist/$asset" \
+            "https://katalyst.tech/wp-content/themes/custom-theme/dist/$asset" \
             --output /dev/null
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/wp-content/plugins/katalyst-ai/assets/editor.js \
+            https://katalyst.tech/wp-content/plugins/katalyst-ai/assets/editor.js \
             --output /dev/null
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            "https://wp.katalyst.tech/wp-content/themes/custom-theme/assets/js/editor-blocks.js?release=$GITHUB_SHA" \
+            "https://katalyst.tech/wp-content/themes/custom-theme/assets/js/editor-blocks.js?release=$GITHUB_SHA" \
             --output "$RUNNER_TEMP/deployed-editor-blocks.js"
           test "$(
             sha256sum "$RUNNER_TEMP/custom-theme/assets/js/editor-blocks.js" | cut -d' ' -f1
@@ -219,7 +219,7 @@ jobs:
             curl --fail --silent --show-error \
               --retry 5 --retry-delay 3 --retry-all-errors \
               --max-time 30 \
-              "https://wp.katalyst.tech/wp-content/mu-plugins/katalyst-admin/$admin_asset?release=$GITHUB_SHA" \
+              "https://katalyst.tech/wp-content/mu-plugins/katalyst-admin/$admin_asset?release=$GITHUB_SHA" \
               --output "$RUNNER_TEMP/deployed-$admin_asset"
             test "$(
               sha256sum "$RUNNER_TEMP/katalyst-admin/katalyst-admin/$admin_asset" | cut -d' ' -f1
@@ -230,7 +230,7 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            "https://wp.katalyst.tech/wp-login.php?release=$GITHUB_SHA" \
+            "https://katalyst.tech/wp-login.php?release=$GITHUB_SHA" \
             --output "$RUNNER_TEMP/login.html"
           if ! grep -oE "<link[^>]*[[:space:]]id=['\"]katalyst-admin-login-css['\"][^>]*>" "$RUNNER_TEMP/login.html" |
             grep -Eq "[[:space:]]href=['\"]https://wp[.]katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
@@ -240,55 +240,55 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            'https://wp.katalyst.tech/wp-json/wp/v2/projects?per_page=1' \
+            'https://katalyst.tech/wp-json/wp/v2/projects?per_page=1' \
             --output /dev/null
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            'https://wp.katalyst.tech/wp-json/wp/v2/services?per_page=1' \
+            'https://katalyst.tech/wp-json/wp/v2/services?per_page=1' \
             --output /dev/null
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/contact/ \
+            https://katalyst.tech/contact/ \
             --output "$RUNNER_TEMP/contact.html"
           grep -q 'katalyst_enquiry_action' "$RUNNER_TEMP/contact.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/client/ \
+            https://katalyst.tech/client/ \
             --output "$RUNNER_TEMP/client.html"
           grep -q 'katalyst-client-portal' "$RUNNER_TEMP/client.html"
           grep -q '/wp-content/themes/custom-theme/inc/enquiries/assets/client-portal.css' "$RUNNER_TEMP/client.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            "https://wp.katalyst.tech/wp-content/themes/custom-theme/inc/enquiries/assets/client-portal.css?release=$GITHUB_SHA" \
+            "https://katalyst.tech/wp-content/themes/custom-theme/inc/enquiries/assets/client-portal.css?release=$GITHUB_SHA" \
             --output "$RUNNER_TEMP/client-portal.css"
           test "$(sha256sum "$RUNNER_TEMP/custom-theme/inc/enquiries/assets/client-portal.css" | cut -d' ' -f1)" = \
             "$(sha256sum "$RUNNER_TEMP/client-portal.css" | cut -d' ' -f1)"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/ \
+            https://katalyst.tech/ \
             --output "$RUNNER_TEMP/home.html"
           grep -q 'katalyst-reference-hero' "$RUNNER_TEMP/home.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/services/ \
+            https://katalyst.tech/services/ \
             --output "$RUNNER_TEMP/services.html"
           grep -q 'katalyst-service-directory' "$RUNNER_TEMP/services.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/work/ \
+            https://katalyst.tech/work/ \
             --output "$RUNNER_TEMP/work.html"
           grep -q 'katalyst-work-archive' "$RUNNER_TEMP/work.html"
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
-            https://wp.katalyst.tech/about/ \
+            https://katalyst.tech/about/ \
             --output /dev/null
 
       - name: Roll back failed release
