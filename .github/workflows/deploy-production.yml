@@ -25,9 +25,9 @@ jobs:
       THEME_DIR: wp-content/themes/custom-theme
       AI_PLUGIN_DIR: wp-content/plugins/katalyst-ai
       ADMIN_MU_PLUGIN_DIR: wp-content/mu-plugins
-      DEPLOY_ROOT: /var/www/katalyst.tech-deploy
-      AI_PLUGIN_ROOT: /var/www/katalyst.tech-deploy/plugins/katalyst-ai
-      ADMIN_MU_PLUGIN_ROOT: /var/www/katalyst.tech-deploy/mu-plugins/katalyst-admin
+      DEPLOY_ROOT: /var/www/wp.katalyst.tech-deploy
+      AI_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/plugins/katalyst-ai
+      ADMIN_MU_PLUGIN_ROOT: /var/www/wp.katalyst.tech-deploy/mu-plugins/katalyst-admin
 
     steps:
       - name: Check out repository
