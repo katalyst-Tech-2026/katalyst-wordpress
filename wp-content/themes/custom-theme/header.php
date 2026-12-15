@@ -64,6 +64,7 @@ $header_is_inverse = is_front_page() || $header_has_media;
 								<span class="site-menu__submenu-arrow" aria-hidden="true">&nearr;</span>
 							</button>
 							<ol class="site-menu__submenu" aria-hidden="true">
+							<div class="site-menu__submenu__inner">
 								<li class="site-menu__submenu-parent">
 									<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
 								</li>
@@ -72,7 +73,8 @@ $header_is_inverse = is_front_page() || $header_has_media;
 										<a href="<?php echo esc_url( $child['url'] ); ?>"><?php echo esc_html( $child['title'] ); ?></a>
 									</li>
 								<?php endforeach; ?>
-							</ol>
+							</div>
+						</ol>
 						<?php else : ?>
 							<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
 						<?php endif; ?>
