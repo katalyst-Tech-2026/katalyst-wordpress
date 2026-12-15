@@ -537,6 +537,112 @@ html[data-theme="dark"] .theme-toggle__icon::before {
   transform: translateX(0.4rem);
 }
 
+/* Submenu toggle button — same visual as the nav links */
+.site-menu__submenu-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--k-text);
+  font-size: clamp(1.8rem, 4vw, 4.2rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: color var(--k-fast) ease,
+              transform var(--k-medium) var(--k-ease);
+}
+
+.site-menu__submenu-toggle:hover,
+.site-menu__submenu-toggle:focus-visible {
+  color: var(--k-highlight);
+  transform: translateX(0.4rem);
+}
+
+.site-menu__submenu-arrow {
+  font-size: 0.55em;
+  transition: transform var(--k-medium) var(--k-ease);
+  display: inline-block;
+}
+
+.site-menu__submenu-toggle[aria-expanded="true"] .site-menu__submenu-arrow {
+  transform: rotate(90deg);
+}
+
+/* Submenu list */
+.site-menu__submenu {
+  grid-column: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.5rem;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--k-medium) var(--k-ease);
+  overflow: hidden;
+}
+
+.site-menu__submenu[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+
+.site-menu__submenu > li {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Parent link inside submenu */
+.site-menu__submenu-parent a {
+  color: var(--k-muted);
+  font-size: clamp(1rem, 2vw, 1.5rem) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.site-menu__submenu a {
+  display: block;
+  padding-block: 0.4rem;
+  color: var(--k-text);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: color var(--k-fast) ease,
+              transform var(--k-medium) var(--k-ease);
+}
+
+.site-menu__submenu a:hover,
+.site-menu__submenu a:focus-visible {
+  color: var(--k-highlight);
+  transform: translateX(0.4rem);
+}
+
+/* Item with submenu — stack toggle + submenu vertically */
+.site-menu__navigation li.has-submenu {
+  flex-direction: column;
+  align-items: start;
+  row-gap: 0;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}
+
+.site-menu__navigation li.has-submenu > span {
+  grid-row: 1;
+}
+
+.site-menu__navigation li.has-submenu > .site-menu__submenu-toggle {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.site-menu__navigation li.has-submenu > .site-menu__submenu {
+  grid-row: 2;
+  grid-column: 2;
+}
+
 .site-menu__contact {
   align-self: end;
   padding-bottom: 1rem;

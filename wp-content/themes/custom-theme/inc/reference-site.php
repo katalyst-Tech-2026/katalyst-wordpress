@@ -325,6 +325,74 @@ function custom_theme_primary_navigation_items(): array {
 }
 
 /**
+ * Return primary navigation items grouped with submenus for the site menu overlay.
+ *
+ * Structure:
+ *   [ 'title' => string, 'url' => string, 'children' => [] ]
+ *
+ * @return array<int, array{title: string, url: string, children: array}>
+ */
+function custom_theme_grouped_navigation_items(): array {
+	$flat = custom_theme_primary_navigation_items();
+
+	// Index flat items by slug for quick lookup.
+	$by_slug = array();
+	foreach ( $flat as $item ) {
+		$path              = trim( (string) wp_parse_url( $item['url'], PHP_URL_PATH ), '/' );
+		$slug              = $path ?: 'home';
+		$by_slug[ $slug ]  = $item;
+	}
+
+	$get = static function ( string $slug ) use ( $by_slug ): array {
+		return $by_slug[ $slug ] ?? array();
+	};
+
+	$grouped = array();
+
+	// Home — no children.
+	if ( isset( $by_slug['home'] ) || isset( $by_slug[''] ) ) {
+		$grouped[] = array(
+			'title'    => __( 'Home', 'custom-theme' ),
+			'url'      => home_url( '/' ),
+			'children' => array(),
+		);
+	}
+
+	// Works — no children.
+	if ( $item = $get( 'work' ) ) {
+		$grouped[] = array( 'title' => $item['title'], 'url' => $item['url'], 'children' => array() );
+	}
+
+	// Services — with submenu.
+	if ( $item = $get( 'services' ) ) {
+		$children = array();
+		if ( $sub = $get( 'project-planner' ) ) {
+			$children[] = array( 'title' => $sub['title'], 'url' => $sub['url'] );
+		}
+		$grouped[] = array( 'title' => $item['title'], 'url' => $item['url'], 'children' => $children );
+	}
+
+	// About — with submenu: About, Team, Insights.
+	if ( $item = $get( 'about' ) ) {
+		$children = array();
+		if ( $sub = $get( 'team' ) ) {
+			$children[] = array( 'title' => $sub['title'], 'url' => $sub['url'] );
+		}
+		if ( $sub = $get( 'insights' ) ) {
+			$children[] = array( 'title' => $sub['title'], 'url' => $sub['url'] );
+		}
+		$grouped[] = array( 'title' => $item['title'], 'url' => $item['url'], 'children' => $children );
+	}
+
+	// Contact — no children.
+	if ( $item = $get( 'contact' ) ) {
+		$grouped[] = array( 'title' => $item['title'], 'url' => $item['url'], 'children' => array() );
+	}
+
+	return $grouped;
+}
+
+/**
  * Return public contact details without exposing administrator credentials.
  *
  * @return array{email: string, availability: string}
