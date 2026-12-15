@@ -55,10 +55,27 @@ $header_is_inverse = is_front_page() || $header_has_media;
 		</button>
 		<nav class="site-menu__navigation" aria-label="<?php esc_attr_e( 'Primary menu', 'custom-theme' ); ?>">
 			<ol>
-				<?php foreach ( custom_theme_primary_navigation_items() as $index => $item ) : ?>
-					<li>
+				<?php foreach ( custom_theme_grouped_navigation_items() as $index => $item ) : ?>
+					<li<?php echo $item['children'] ? ' class="has-submenu"' : ''; ?>>
 						<span>/ <?php echo esc_html( str_pad( (string) ( $index + 1 ), 2, '0', STR_PAD_LEFT ) ); ?></span>
-						<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
+						<?php if ( $item['children'] ) : ?>
+							<button class="site-menu__submenu-toggle" aria-expanded="false" data-submenu-toggle>
+								<?php echo esc_html( $item['title'] ); ?>
+								<span class="site-menu__submenu-arrow" aria-hidden="true">&nearr;</span>
+							</button>
+							<ol class="site-menu__submenu" aria-hidden="true">
+								<li class="site-menu__submenu-parent">
+									<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
+								</li>
+								<?php foreach ( $item['children'] as $child ) : ?>
+									<li>
+										<a href="<?php echo esc_url( $child['url'] ); ?>"><?php echo esc_html( $child['title'] ); ?></a>
+									</li>
+								<?php endforeach; ?>
+							</ol>
+						<?php else : ?>
+							<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
+						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ol>

@@ -44,8 +44,16 @@ export function initNavigation() {
       window.requestAnimationFrame(() => {
         menu.querySelector(FOCUSABLE_SELECTOR)?.focus();
       });
-    } else if (previouslyFocused instanceof HTMLElement) {
-      previouslyFocused.focus();
+    } else {
+      // Close all submenus when the menu closes.
+      menu.querySelectorAll("[data-submenu-toggle]").forEach((btn) => {
+        btn.setAttribute("aria-expanded", "false");
+        const sub = btn.parentElement?.querySelector(".site-menu__submenu");
+        if (sub) sub.setAttribute("aria-hidden", "true");
+      });
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
     }
   };
 
@@ -53,6 +61,25 @@ export function initNavigation() {
 
   toggle.addEventListener("click", () => {
     setOpen(!isOpen());
+  });
+
+  // Submenu toggles
+  menu.querySelectorAll("[data-submenu-toggle]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isExpanded = btn.getAttribute("aria-expanded") === "true";
+      // Close all other submenus first.
+      menu.querySelectorAll("[data-submenu-toggle]").forEach((other) => {
+        if (other !== btn) {
+          other.setAttribute("aria-expanded", "false");
+          const otherSub = other.parentElement?.querySelector(".site-menu__submenu");
+          if (otherSub) otherSub.setAttribute("aria-hidden", "true");
+        }
+      });
+      btn.setAttribute("aria-expanded", String(!isExpanded));
+      const submenu = btn.parentElement?.querySelector(".site-menu__submenu");
+      if (submenu) submenu.setAttribute("aria-hidden", String(isExpanded));
+    });
   });
 
   closeButtons.forEach((button) => {
