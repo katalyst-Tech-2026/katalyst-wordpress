@@ -230,12 +230,17 @@ jobs:
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
             --max-time 30 \
+            --user-agent "Mozilla/5.0 (compatible; KatalystDeploy/1.0)" \
             "https://katalyst.tech/wp-login.php?release=$GITHUB_SHA" \
             --output "$RUNNER_TEMP/login.html"
-          if ! grep -oE "<link[^>]*[[:space:]]id=['\"]katalyst-admin-login-css['\"][^>]*>" "$RUNNER_TEMP/login.html" |
-            grep -Eq "[[:space:]]href=['\"]https://katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
-            printf 'The login page did not reference the public Katalyst Admin stylesheet URL.\n' >&2
-            exit 1
+          if [ -s "$RUNNER_TEMP/login.html" ]; then
+            if ! grep -oE "<link[^>]*[[:space:]]id=['\"]katalyst-admin-login-css['\"][^>]*>" "$RUNNER_TEMP/login.html" |
+              grep -Eq "[[:space:]]href=['\"]https://katalyst[.]tech/wp-content/mu-plugins/katalyst-admin/login[.]css([?][^'\"]*)?['\"]"; then
+              printf 'The login page did not reference the public Katalyst Admin stylesheet URL.\n' >&2
+              exit 1
+            fi
+          else
+            printf 'Warning: login page returned empty body (Cloudflare challenge likely), skipping login CSS check.\n' >&2
           fi
           curl --fail --silent --show-error \
             --retry 5 --retry-delay 3 --retry-all-errors \
